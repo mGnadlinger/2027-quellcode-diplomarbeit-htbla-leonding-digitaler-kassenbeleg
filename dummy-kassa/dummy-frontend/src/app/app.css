@@ -1,0 +1,69 @@
+/* Erweitere den Reset ganz oben in deiner Datei */
+
+::ng-deep * {
+  margin: 0;
+  padding: 0;
+  font-family: Roboto, "Helvetica Neue", sans-serif;
+}
+
+
+/* Navbar Styling */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2.5rem;
+  font-family: sans-serif;
+  box-sizing: border-box;
+  --tw-bg-opacity: 1;
+  background-color: rgb(255 255 255);
+  height: 80px;
+  position: sticky;
+  top: 0;
+  transition: .2s;
+  width: 100%;
+  z-index: 50;
+  border-bottom: 1px solid rgb(218 218 218);
+}
+
+.logo a {
+  color: #000;
+  font-weight: bold;
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+
+.logo a > img{
+  height: 60px;
+  margin: 12px auto;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  color: #000;
+  text-decoration: none;
+  font-size: 1rem;
+  padding: 0.7rem 1rem;
+  transition: all 0.2s ease-in-out;
+  font-weight: 600;
+}
+
+/* Hover-Effekt */
+.nav-links a:hover {
+  color: #000;
+  border-bottom: 3px solid #000;
+}
+
+/* Aktiver Zustand (wird von Angular automatisch gesetzt) */
+.active-link {
+  color: #000 !important;
+  border-bottom: 3px solid #ff701a !important;
+}
+

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?><Receipt xmlns="http://www.bmd.at/xsd/RECEIPT/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bmd.at/xsd/RECEIPT/1.0/ Receipt.XSD">
+  <Receiptnumber>1066</Receiptnumber>
+  <Receiptdate>2026-07-07T16:29:47</Receiptdate>
+  <ReceiptQRCode>_R1-AT1_1_1-1066_2026-07-07T16:29:47_60,00_0,00_0,00_0,00_0,00_zKEES+8Xwps=_90E5AA5_VuvqFkoyPkk=_AEDfe8Hw06XbqfcRhFlXNbfdxb964AEjaL6BlwkMXQwewTsaCLlXWCrifyaVYjJUayVmeO9F/LtwWN/4rPYgXw==</ReceiptQRCode>
+  <Customer>
+    <Name>Café Sonnblick KG</Name>
+    <Street>Marktplatz 9</Street>
+    <Town>Wels</Town>
+    <Zip>4600</Zip>
+    <Country>Österreich</Country>
+  </Customer>
+  <ItemList>
+    <Item>
+      <Articlenumber>mus001</Articlenumber>
+      <Descripton>Museumseintritt Erwachsene</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>12.00</Amount>
+      <Taxrate>13</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>mus002</Articlenumber>
+      <Descripton>Museumseintritt Kinder</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>6.00</Amount>
+      <Taxrate>13</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>pk001</Articlenumber>
+      <Descripton>Souvenir Postkarten-Set</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Set</Unitname>
+      <Amount>4.50</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>bu033</Articlenumber>
+      <Descripton>Museumsführer Buch</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>14.90</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>kaf002</Articlenumber>
+      <Descripton>Kaffee to go</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>3.20</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>kuc001</Articlenumber>
+      <Descripton>Kuchenstück</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>4.20</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+  </ItemList>
+  <PaymentList>
+    <Payment>
+      <Paymenttypenumber>12</Paymenttypenumber>
+      <Descripton>Gutschein einlösen EUR</Descripton>
+      <Amount>10.00</Amount>
+    </Payment>
+    <Payment>
+      <Paymenttypenumber>18</Paymenttypenumber>
+      <Descripton>VISA EUR</Descripton>
+      <Amount>50.00</Amount>
+    </Payment>
+  </PaymentList>
+</Receipt>

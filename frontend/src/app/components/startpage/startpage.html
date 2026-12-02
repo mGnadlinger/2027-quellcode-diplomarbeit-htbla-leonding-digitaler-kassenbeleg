@@ -1,0 +1,124 @@
+<div class="startpage">
+
+  <!-- ========== Hero ========== -->
+  <section class="hero">
+    <div class="hero-inner">
+
+      <div class="hero-copy">
+        <h1 class="hero-title">Der Kassenbon.<br>Jetzt digital.</h1>
+        <p class="hero-subtitle">
+          Ein QR-Code am Terminal statt Bonpapier: einmal scannen und die Rechnung ist am
+          Smartphone da - inklusive Speichern, Weiterleiten und PDF-Download. Die
+          RKSV-Signatur bleibt dabei vollständig erhalten.
+        </p>
+        <div class="hero-actions">
+          <a [routerLink]="currentUser() ? '/customize' : '/login'" class="cta cta-primary">Beleg personalisieren</a>
+          <a [routerLink]="currentUser() ? '/invoice-overview' : '/login'" class="cta cta-secondary">Meine Rechnungen</a>
+        </div>
+      </div>
+
+      <div class="hero-receipt-wrap">
+        <div class="mini-receipt">
+          <div class="mini-orange-box"></div>
+
+          <div class="mini-receipt-body">
+            <div class="mini-header">
+              <div class="mini-logo"></div>
+              <div class="mini-company">
+                <span class="mini-company-name">Musterfirma GmbH</span>
+                <span class="mini-company-address">Musterstadt, AUT, 1234</span>
+              </div>
+            </div>
+
+            <hr class="mini-rule">
+
+            <h3 class="mini-title">Rechnung</h3>
+            <div class="mini-row">
+              <span>Datum</span>
+              <span>23.07.2026</span>
+            </div>
+            <div class="mini-row">
+              <span>Beleg&nbsp;Nr.</span>
+              <span>1058</span>
+            </div>
+
+            <table class="mini-table">
+              <thead>
+              <tr>
+                <th class="mini-col-qty">Anz.</th>
+                <th class="mini-col-description">Bezeichnung</th>
+                <th class="mini-col-tax">USt.</th>
+                <th class="mini-col-total">Gesamt</th>
+              </tr>
+              </thead>
+              <tbody>
+                @for (line of receiptLines; track line.label) {
+                  <tr>
+                    <td class="mini-col-qty">{{ line.qty }}</td>
+                    <td class="mini-col-description">{{ line.label }}</td>
+                    <td class="mini-col-tax">{{ line.tax }}</td>
+                    <td class="mini-col-total">{{ line.price }}</td>
+                  </tr>
+                }
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="3">Gesamt inkl. USt.</td>
+                  <td>{{ receiptTotal }}&nbsp;€</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ========== How it works ========== -->
+  <section class="steps-section">
+    <h2 class="section-heading">So funktioniert's</h2>
+
+    <div class="steps-list">
+      @for (step of steps; track step.number) {
+        <div class="step-row">
+          <span class="step-number">{{ step.number }}</span>
+          <div class="step-copy">
+            <h3>{{ step.title }}</h3>
+            <p>{{ step.text }}</p>
+          </div>
+        </div>
+      }
+    </div>
+    @if (!currentUser()) {
+      <br>
+      <h2 class="section-heading">Jetzt Starten</h2>
+
+      <div class="steps-actions">
+        <a routerLink="/login" class="cta cta-primary">Anmelden</a>
+        <a routerLink="/register" class="cta cta-secondary">Registrieren</a>
+      </div>
+    }
+  </section>
+
+  <!-- ========== Features, continuing the receipt motif ========== -->
+  <section class="features-section">
+    <div class="features-receipt">
+      <div class="features-receipt-header">BELEG-INHALT // WAS INKLUSIVE IST</div>
+
+      @for (feature of features; track feature.label) {
+        <div class="feature-line">
+          <div class="feature-line-top">
+            <span class="feature-label">{{ feature.label }}</span>
+            <span class="feature-check">✓</span>
+          </div>
+          <p class="feature-text">{{ feature.text }}</p>
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ========== Footer credit ========== -->
+  <p class="startpage-footer">Bereitgestellt durch BMD Systemhaus GesmbH Steyr</p>
+
+</div>

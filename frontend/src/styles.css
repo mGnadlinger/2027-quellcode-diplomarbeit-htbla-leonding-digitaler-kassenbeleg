@@ -1,0 +1,50 @@
+@import '@fontsource/dm-sans/700.css';
+@import '@fontsource/dm-sans/400.css';
+@import '@fontsource/dm-sans/500.css'; /* You can add global styles to this file, and also import other style files */
+body {
+  margin: 0
+}
+
+/* ----- Skeleton loading placeholders ----- */
+@keyframes skeleton-shimmer {
+  0% { background-position: 100% 50%; }
+  100% { background-position: 0 50%; }
+}
+
+.skeleton {
+  display: block;
+  background: linear-gradient(90deg, #e8e5df 25%, #f3f1ec 37%, #e8e5df 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+  border-radius: 0.4rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton {
+    animation: none;
+  }
+}
+
+/* Softens the switch from a skeleton to its real content: applied to the freshly-inserted
+   loaded-content element so it eases in instead of popping in abruptly. */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.375rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.fade-in {
+  animation: fade-in 0.35s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fade-in {
+    animation: none;
+  }
+}
+

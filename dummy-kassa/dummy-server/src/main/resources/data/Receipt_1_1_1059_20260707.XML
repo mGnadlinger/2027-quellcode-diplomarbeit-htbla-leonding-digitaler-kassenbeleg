@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><Receipt xmlns="http://www.bmd.at/xsd/RECEIPT/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bmd.at/xsd/RECEIPT/1.0/ Receipt.XSD">
+  <Receiptnumber>1059</Receiptnumber>
+  <Receiptdate>2026-07-07T14:54:49</Receiptdate>
+  <ReceiptQRCode>_R1-AT1_1_1-1059_2026-07-07T14:54:49_138,00_0,00_0,00_0,00_0,00_SbEVjxsEhbg=_90E5AA5_wIpOfv8or8U=_cajgTjegFKDz9pR5wGUTfwNwDAcQXV/z5NTwxnLC4rgziYPRx4WGCMgNabWyMLlqkzFPhWB0UDeZvyVq/ZUjmA==</ReceiptQRCode>
+  <ItemList>
+    <Item>
+      <Articlenumber>dru011</Articlenumber>
+      <Descripton>Ersatzteileset für HP Officejet 4620</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>12.00</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>420</Articlenumber>
+      <Descripton>Reparatur HP Officejet 4620</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>h</Unitname>
+      <Amount>126.00</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+  </ItemList>
+  <PaymentList>
+    <Payment>
+      <Paymenttypenumber>19</Paymenttypenumber>
+      <Descripton>MASTERCARD EUR</Descripton>
+      <Amount>138.00</Amount>
+    </Payment>
+  </PaymentList>
+</Receipt>

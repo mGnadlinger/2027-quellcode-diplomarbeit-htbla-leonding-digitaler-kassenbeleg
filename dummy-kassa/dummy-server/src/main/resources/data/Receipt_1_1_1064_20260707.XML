@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?><Receipt xmlns="http://www.bmd.at/xsd/RECEIPT/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bmd.at/xsd/RECEIPT/1.0/ Receipt.XSD">
+  <Receiptnumber>1064</Receiptnumber>
+  <Receiptdate>2026-07-07T15:58:30</Receiptdate>
+  <ReceiptQRCode>_R1-AT1_1_1-1064_2026-07-07T15:58:30_102,29_0,00_0,00_0,00_0,00_c56lI4Nd920=_90E5AA5_YFx7JT4pwaM=_1FgLah6l3huQoVUSJ+sgiOWdaIbFvbd4uf/iTEDeTGYZHsftfSUIkGk8+A+KUNulqjJBcLLF6h0GG1jsDuaEKQ==</ReceiptQRCode>
+  <ItemList>
+    <Item>
+      <Articlenumber>bro001</Articlenumber>
+      <Descripton>Vollkornbrot</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>3.20</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>eie010</Articlenumber>
+      <Descripton>Bio-Eier (10Stk)</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>3.80</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>mil001</Articlenumber>
+      <Descripton>Milch 1L</Descripton>
+      <Quantity>3</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>1.20</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>but250</Articlenumber>
+      <Descripton>Butter 250g</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>2.40</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>kae300</Articlenumber>
+      <Descripton>Käse Gouda 300g</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>4.50</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>apf001</Articlenumber>
+      <Descripton>Äpfel 1kg</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>kg</Unitname>
+      <Amount>2.20</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>ban001</Articlenumber>
+      <Descripton>Bananen 1kg</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>kg</Unitname>
+      <Amount>1.80</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>kar025</Articlenumber>
+      <Descripton>Kartoffeln 2,5kg</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Sack</Unitname>
+      <Amount>2.90</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>nud500</Articlenumber>
+      <Descripton>Nudeln 500g</Descripton>
+      <Quantity>4</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>1.10</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>tom400</Articlenumber>
+      <Descripton>Tomatensauce 400g</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>1.60</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>kaf500</Articlenumber>
+      <Descripton>Kaffee gemahlen 500g</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>6.90</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>saf001</Articlenumber>
+      <Descripton>Orangensaft 1L</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>2.30</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>jog500</Articlenumber>
+      <Descripton>Joghurt 500g</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>1.50</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>rei001</Articlenumber>
+      <Descripton>Reis 1kg</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>2.80</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>hon500</Articlenumber>
+      <Descripton>Honig 500g</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>4.30</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>spu500</Articlenumber>
+      <Descripton>Spülmittel 500ml</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>2.10</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>toi008</Articlenumber>
+      <Descripton>Toilettenpapier (8Rollen)</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>4.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>wam020</Articlenumber>
+      <Descripton>Waschmittel 20WL</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>8.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>kue004</Articlenumber>
+      <Descripton>Küchenrolle (4Rollen)</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>3.40</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>zah001</Articlenumber>
+      <Descripton>Zahnpasta</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>2.60</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>dus250</Articlenumber>
+      <Descripton>Duschgel 250ml</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>3.20</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>bat004</Articlenumber>
+      <Descripton>Batterien AA (4Stk)</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>3.60</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>ker006</Articlenumber>
+      <Descripton>Kerzen (6Stk)</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>4.20</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>feu001</Articlenumber>
+      <Descripton>Feuerzeug</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>1.10</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>tas001</Articlenumber>
+      <Descripton>Einkaufstasche</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>0.99</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>spb001</Articlenumber>
+      <Descripton>Spülbürste</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>1.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>mue020</Articlenumber>
+      <Descripton>Müllsäcke 20Stk</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>3.50</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+  </ItemList>
+  <PaymentList>
+    <Payment>
+      <Paymenttypenumber>1</Paymenttypenumber>
+      <Descripton>BARZAHLUNG EUR</Descripton>
+      <Amount>105.00</Amount>
+    </Payment>
+    <Payment>
+      <Paymenttypenumber>1</Paymenttypenumber>
+      <Descripton>Retourgeld EUR</Descripton>
+      <Amount>-2.71</Amount>
+    </Payment>
+  </PaymentList>
+</Receipt>

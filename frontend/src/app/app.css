@@ -1,0 +1,202 @@
+
+::ng-deep * {
+  margin: 0;
+  padding: 0;
+  font-family: 'DM Sans', sans-serif;
+  font-feature-settings: normal;
+  font-variation-settings: normal;
+}
+
+::ng-deep main {
+  margin: 0;
+  padding: 0;
+}
+
+:host {
+  --accent: rgb(255 112 26);
+  --accent-rgb: 255, 112, 26;
+  --accent-hover: #000000;
+  --text-primary: #1f2328;
+  --text-secondary: #6b7280;
+  --text-heading: #2c3e50;
+  --text-faint: #5b6b7c;
+  --border-color: #e2e2e2;
+  --card-bg: #ffffff;
+  --dropzone-bg: #fafafa;
+  --page-bg: #fdfbf9;
+
+  --color-black: #000000;
+  --color-white: #ffffff;
+  --body-text: #333333;
+  --divider-color: #e5e5e5;
+  --input-placeholder: #b7bcc2;
+  --navbar-border-color: #dadada;
+
+  --error-color: #d33a3a;
+  --error-rgb: 211, 58, 58;
+  --success-color: #2f9e44;
+  --shadow-color: rgba(0, 0, 0, 0.04);
+
+  display: block;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-primary);
+}
+
+/* Navbar Styling */
+.navbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.5rem 2.5rem;
+  font-family: sans-serif;
+  box-sizing: border-box;
+  --tw-bg-opacity: 1;
+  background-color: var(--card-bg);
+  height: 80px;
+  position: sticky;
+  top: 0;
+  transition: .2s;
+  width: 100%;
+  z-index: 50;
+  border-bottom: 1px solid var(--navbar-border-color);
+}
+
+.logo a {
+  color: var(--color-black);
+  font-weight: bold;
+  font-size: 1.5rem;
+  text-decoration: none;
+}
+
+.logo a > img {
+  height: 60px;
+  margin: 12px auto;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.nav-links {
+  list-style: none;
+  display: flex;
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-links a {
+  color: var(--color-black);
+  text-decoration: none;
+  font-size: 1rem;
+  padding: 0.7rem 1rem;
+  transition: all 0.2s ease-in-out;
+  font-weight: 600;
+}
+
+/* Hover effect */
+.nav-links a:hover {
+  color: var(--color-black);
+  border-bottom: 3px solid var(--color-black);
+}
+
+/* Active state (set automatically by Angular) */
+.active-link {
+  color: var(--color-black) !important;
+  border-bottom: 3px solid var(--accent) !important;
+}
+
+/* ----- Profile menu ----- */
+.profile-menu-wrapper {
+  position: relative;
+}
+
+.profile-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 1px solid var(--navbar-border-color);
+  border-radius: 50%;
+  background: none;
+  color: var(--color-black);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.profile-button svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.profile-button:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+
+.profile-button-active {
+  border-color: var(--accent);
+  background-color: rgba(var(--accent-rgb), 0.12);
+}
+
+.profile-menu {
+  position: absolute;
+  top: calc(100% + 0.8rem);
+  right: -1rem;
+  min-width: 13rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.25rem 0.75rem var(--shadow-color);
+  overflow: hidden;
+  z-index: 60;
+}
+
+.profile-menu-user {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.75rem 1rem;
+}
+
+.profile-menu-user-name {
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--color-black);
+}
+
+.profile-menu-user-email {
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.profile-menu-divider {
+  border: none;
+  border-top: 1px solid var(--divider-color);
+  margin: 0;
+}
+
+.profile-menu-item {
+  display: block;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-align: left;
+  text-decoration: none;
+  color: var(--color-black);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.profile-menu-item:hover {
+  background-color: rgba(0, 0, 0, 0.04);
+}
+

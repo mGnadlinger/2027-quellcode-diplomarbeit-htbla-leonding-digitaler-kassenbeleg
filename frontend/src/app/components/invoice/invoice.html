@@ -1,0 +1,206 @@
+@if (loading()) {
+  <div class="container fade-in">
+    <app-receipt-skeleton></app-receipt-skeleton>
+  </div>
+} @else if (invoice(); as invoice) {
+  <div [style.background-color]="accentColor()" class="orange_box fade-in">
+    <br>
+  </div>
+
+
+  <div class="container fade-in">
+    <!-- Company info -->
+    <div class="header">
+      @if (companyLogo()) {
+        <div class="logo" [innerHTML]="companyLogo()"></div>
+      }
+      <div class="address-block">
+        <p class="big">{{ invoice.personalizationDto.companyDto.name }}</p>
+        <p>{{ invoice.personalizationDto.companyDto.street }} {{ invoice.personalizationDto.companyDto.houseNumber }},
+          {{ invoice.personalizationDto.companyDto.postalCode }} {{ invoice.personalizationDto.companyDto.city }} {{ invoice.personalizationDto.companyDto.country }}</p>
+        <p>{{ invoice.personalizationDto.companyDto.taxNumber }}</p>
+      </div>
+    </div>
+
+    <ng-template #customElement let-el="el">
+      @if (el.elementType === 'TEXT') {
+        <p class="custom-field-text" [style.text-align]="el.elementAlignment">{{ el.textValue }}</p>
+      } @else if (el.elementType === 'IMAGE') {
+        <div class="custom-field-image" [ngClass]="['text-' + el.elementAlignment.toLowerCase(), 'size-' + (el.elementSize || 'MEDIUM').toLowerCase()]" [innerHTML]="customElementImage(el.imageValue)">
+        </div>
+      }
+
+
+    </ng-template>
+
+    @if (hasCustomElement(0)) {
+      <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 1rem auto 0 auto ;">
+      <ng-container
+        *ngTemplateOutlet="customElement; context: { el: invoice.personalizationDto.customElementsListDto[0] }"></ng-container>
+      <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0 auto 1rem auto;">
+    } @else {
+      <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 2vh auto;">
+    }
+
+    <div class="receipt-wrapper">
+      <!-- Receipt info -->
+      <div class="receipt-container">
+        <h1 class="receipt-title">Rechnung</h1>
+
+        <div class="receipt-line">
+          <span class="receipt-line_description">Datum, Uhrzeit</span>
+          <span>{{ invoice.receiptDate | date:'dd.MM.yyyy HH:mm:ss' }}</span>
+        </div>
+
+        <div class="receipt-line">
+          <span class="receipt-line_description">Rechnungsnummer</span>
+          <span>{{ invoice.receiptNumber }}</span>
+        </div>
+
+        @if (invoice.customer != null) {
+          <div class="receipt-line">
+
+            @if (invoice.customer.customerNumber != null) {
+              <span class="receipt-line_description">Kundennummer</span>
+              <span>{{ invoice.customer.customerNumber }}</span>
+            }
+          </div>
+
+          <div class="receipt-line">
+            <span class="receipt-line_description">Kunde</span>
+            <div class="receipt-line_address">
+              {{ invoice.customer.name }}
+              <br>
+              {{ invoice.customer.street }}, {{ invoice.customer.zip }} {{ invoice.customer.town }}
+              <br>
+              {{ invoice.customer.country }}
+            </div>
+          </div>
+        }
+
+
+      </div>
+
+      <!-- Invoice table -->
+      <div class="table-container">
+        <table class="invoice-table">
+          <thead>
+          <tr>
+            <th class="text-left">Anz.</th>
+            <th class="text-left">Bezeichnung</th>
+            <th class="text-right">Preis</th>
+            <th class="text-center">USt.</th>
+            <th class="text-right">Gesamt</th>
+          </tr>
+          </thead>
+          <tbody>
+
+            @for (item of invoice.items; track item.articleNumber) {
+              <tr>
+                <td>{{ item.quantity }}</td>
+                <td class="invoice-description">{{ item.description }}</td>
+                <td class="text-right">{{ (item.unitPrice).toFixed(2).replace('.', ',') }}</td>
+                <td class="text-center">{{ getTaxLabel(item.taxRate, item.taxLetter) }}</td>
+                <td class="text-right">{{ item.price.toFixed(2).replace('.', ',') }}</td>
+              </tr>
+            }
+
+          </tbody>
+          <tfoot>
+          <tr>
+            <td colspan="2" class="total-label">Gesamt <span class="tax-note">inkl. USt.</span></td>
+            <td colspan="3" class="total-amount">{{ invoice.receiptSum.toFixed(2).replace('.', ',') }} €</td>
+          </tr>
+          </tfoot>
+        </table>
+      </div>
+
+      <!-- VAT breakdown -->
+      <div class="tax-container">
+        <div class="tax-header">Umsatzsteuer</div>
+        <div class="tax-header text-right">Netto</div>
+        <div class="tax-header text-right">USt</div>
+        <div class="tax-header text-right">Brutto</div>
+
+        @for (tax of invoice.taxes; track tax.tax) {
+          <div class="tax-value">{{ getTaxSummaryLabel(tax.tax, tax.taxLetter) }}</div>
+          <div class="tax-value text-right">{{ tax.net.toFixed(2).replace('.', ',') }}</div>
+          <div class="tax-value text-right">{{ tax.taxAmount.toFixed(2).replace('.', ',') }}</div>
+          <div class="tax-value text-right">{{ tax.gross.toFixed(2).replace('.', ',') }}</div>
+        }
+      </div>
+
+      <!-- Payment method (with change, if applicable) -->
+      <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 2vh auto;">
+      <div class="payment-container">
+        <div class="payment-line">
+          <span style="font-weight: normal">Zahlungsmittel</span>
+          <span></span>
+        </div>
+
+        @for (payment of invoice.payments; track payment.paymentTypeNumber) {
+          <div class="payment-line">
+            <span>{{ payment.description }}</span>
+            <span>{{ payment.amount.toFixed(2).replace('.', ',') }} €</span>
+          </div>
+        }
+      </div>
+
+      <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 2vh auto;">
+
+      @if (receiptQrCode()) {
+        <div class="qr-container" [innerHTML]="receiptQrCode()"></div>
+      }
+
+      <!-- custom if availabel -->
+      @if (!hasCustomElement(1) && !hasCustomElement(2) && !hasCustomElement(3)) {
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0 auto 1rem auto;">
+      } @else {
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0 auto 1rem auto;">
+        @for (i of [1, 2, 3]; track i) {
+          @if (hasCustomElement(i)) {
+            <ng-container
+              *ngTemplateOutlet="customElement; context: { el: invoice.personalizationDto.customElementsListDto[i] }"></ng-container>
+            <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 1rem auto;">
+          }
+        }
+      }
+
+
+
+
+      <!-- Actions - save & send -->
+
+      <h1 class="action-title">Aktionen</h1>
+      @if (downloadError()) {
+        <span class="field-error">{{ downloadError() }}</span>
+      }
+      <button
+        class="action_buttons"
+        [style.--action-btn-color]="accentColor()"
+        [style.color]="accentContrastColor()"
+        [style.-webkit-text-fill-color]="accentContrastColor()"
+        (click)="downloadPdf()"
+      >Als PDF herunterladen</button>
+      <button
+        class="action_buttons share-button"
+        [style.--action-btn-color]="accentColor()"
+        [style.color]="accentContrastColor()"
+        [style.-webkit-text-fill-color]="accentContrastColor()"
+        (click)="share()"
+      >Weiterleiten</button>
+
+      <!-- Credits for BMD -->
+      <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 5vh auto 2vh auto;">
+      <div [style.color]="accentColor()" class="credits_bmd">
+        <p>Diese Rechnung wurde bereitgestellt durch die BMD Systemhaus GesmbH</p>
+      </div>
+      <div class="address_bmd">
+        <p>BMD Systemhaus GesmbH</p>
+        <p>Steyr, AUT, 4400, Sierningerstraße 190</p>
+        <p>ATU24168102</p>
+      </div>
+
+    </div>
+  </div>
+}

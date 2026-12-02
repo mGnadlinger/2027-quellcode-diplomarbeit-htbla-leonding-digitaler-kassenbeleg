@@ -1,0 +1,413 @@
+
+.startpage {
+  display: flex;
+  flex-direction: column;
+}
+
+/* ========== Hero & features: light panels with an orange "Schlieren" glow ========== */
+.hero,
+.features-section {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--page-bg);
+}
+
+.hero::before,
+.hero::after,
+.features-section::before,
+.features-section::after {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+}
+
+/* Large, soft-edged gradient streaks - same recipe as the rest of the app's glow-bg */
+.hero::before,
+.features-section::before {
+  background-image: radial-gradient(ellipse 45% 30% at 12% 15%, rgba(var(--accent-rgb), 0.32), transparent 65%),
+  radial-gradient(ellipse 30% 55% at 90% 10%, rgba(230, 80, 20, 0.24), transparent 70%),
+  radial-gradient(ellipse 55% 25% at 75% 95%, rgba(255, 150, 40, 0.20), transparent 65%);
+  filter: blur(75px);
+}
+
+/* Smaller, sharper accents on top for contrast and depth */
+.hero::after,
+.features-section::after {
+  background-image: radial-gradient(circle at 15% 85%, rgba(255, 130, 30, 0.45), transparent 20%),
+  radial-gradient(circle at 65% 8%, rgba(255, 195, 100, 0.38), transparent 16%),
+  radial-gradient(circle at 40% 45%, rgba(var(--accent-rgb), 0.15), transparent 25%);
+  filter: blur(25px);
+}
+
+.hero {
+  padding: 4.5rem 1.5rem 5rem;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 72rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: 3rem;
+}
+
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+
+.hero-title {
+  font-size: 3.25rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+  color: var(--color-black);
+}
+
+.hero-subtitle {
+  max-width: 32rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.8rem 1.75rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  font-size: 0.95rem;
+  text-decoration: none;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+/* The ONE solid accent use besides the QR code below */
+.cta-primary {
+  background: var(--accent);
+  color: var(--color-white);
+}
+
+.cta-primary:hover {
+  background: var(--accent-hover);
+}
+
+.cta-secondary {
+  border: 1px solid var(--color-black);
+  color: var(--color-black);
+  background: transparent;
+}
+
+.cta-secondary:hover {
+  background: rgba(20, 22, 31, 0.06);
+}
+
+/* ----- Hero visual: a small replica of the real invoice preview (orange_box, header, table, QR) ----- */
+.hero-receipt-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.mini-receipt {
+  width: 18rem;
+  background: var(--color-white);
+  color: var(--color-black);
+  border-radius: 0.75rem;
+  overflow: hidden;
+  transform: rotate(3deg);
+  box-shadow: 0 1.5rem 3rem rgba(0, 0, 0, 0.35);
+}
+
+.mini-orange-box {
+  height: 1.75rem;
+  background: var(--accent);
+}
+
+.mini-receipt-body {
+  padding: 1.25rem 1.25rem 1.5rem;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.mini-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.mini-logo {
+  width: 2.25rem;
+  height: 2.25rem;
+  flex-shrink: 0;
+  border-radius: 0.375rem;
+  background: rgba(20, 22, 31, 0.08);
+}
+
+.mini-company {
+  display: flex;
+  flex-direction: column;
+}
+
+.mini-company-name {
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.mini-company-address {
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+}
+
+.mini-rule {
+  border: none;
+  border-top: 0.0625rem solid rgba(20, 22, 31, 0.15);
+  margin: 0.9rem 0;
+}
+
+.mini-title {
+  font-size: 1rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.6rem;
+}
+
+.mini-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+  color: var(--text-secondary);
+  margin-bottom: 0.3rem;
+}
+
+.mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.6875rem;
+  margin-top: 0.9rem;
+}
+
+.mini-table th {
+  font-weight: 700;
+  padding-bottom: 0.4rem;
+  border-bottom: 0.0625rem solid var(--color-black);
+}
+
+.mini-table td {
+  padding: 0.35rem 0;
+  border-bottom: 0.0625rem solid rgba(20, 22, 31, 0.12);
+}
+
+.mini-table .mini-col-qty {
+  text-align: center;
+  width: 12%;
+}
+
+.mini-table .mini-col-description {
+  text-align: left;
+  width: 48%;
+}
+
+.mini-table .mini-col-tax {
+  text-align: center;
+  width: 18%;
+}
+
+.mini-table .mini-col-total {
+  text-align: right;
+  width: 22%;
+}
+
+.mini-table tfoot td {
+  padding-top: 0.6rem;
+  font-weight: 700;
+  border-bottom: none;
+}
+
+.mini-table tfoot td:last-child {
+  text-align: right;
+}
+
+
+/* ========== How it works: numbered list, no icon circles ========== */
+.steps-section {
+  background: var(--color-white);
+  padding: 4.5rem 1.5rem;
+}
+
+.section-heading {
+  max-width: 56rem;
+  margin: 0 auto 2.5rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-black);
+}
+
+.steps-list {
+  max-width: 56rem;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.steps-actions {
+  max-width: 56rem;
+  margin: 2.5rem auto 0;
+  display: flex;
+  justify-content: flex-start;
+  gap: 1rem;
+}
+
+.step-row {
+  display: flex;
+  gap: 1.75rem;
+  align-items: flex-start;
+  padding: 1.5rem 0;
+  border-top: 0.0625rem solid var(--divider-color);
+}
+
+.step-row:first-child {
+  border-top: none;
+}
+
+.step-number {
+  flex-shrink: 0;
+  width: 3rem;
+  font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.step-copy h3 {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--color-black);
+  margin-bottom: 0.375rem;
+}
+
+.step-copy p {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  max-width: 34rem;
+}
+
+/* ========== Features: one continuous receipt strip ========== */
+.features-section {
+  padding: 4.5rem 1.5rem 5.5rem;
+  display: flex;
+  justify-content: center;
+}
+
+.features-receipt {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 30rem;
+  background: var(--color-white);
+  color: var(--color-black);
+  border: 1px solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.0625rem 0.1875rem var(--shadow-color);
+  padding: 2rem 1.75rem 2.25rem;
+  font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+}
+
+.features-receipt-header {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-align: center;
+  padding-bottom: 1.1rem;
+  border-bottom: 0.0625rem dashed rgba(20, 22, 31, 0.3);
+  margin-bottom: 1.1rem;
+}
+
+.feature-line {
+  padding: 0.9rem 0;
+  border-top: 0.0625rem dashed rgba(20, 22, 31, 0.3);
+}
+
+.feature-line:first-of-type {
+  border-top: none;
+}
+
+.feature-line-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.feature-check {
+  color: var(--text-secondary);
+}
+
+.feature-text {
+  margin-top: 0.35rem;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ========== Footer credit ========== */
+.startpage-footer {
+  padding: 1.75rem 1.5rem;
+  text-align: center;
+  font-family: 'JetBrains Mono', ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary);
+  background: var(--page-bg);
+}
+
+/* ========== Responsive ========== */
+@media (max-width: 56rem) {
+  .hero-inner {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-copy {
+    align-items: center;
+    text-align: center;
+  }
+
+  .hero-subtitle {
+    max-width: none;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-receipt-wrap {
+    margin-top: 1rem;
+  }
+
+  .mini-receipt {
+    transform: rotate(0deg);
+  }
+}
+
+@media (max-width: 30rem) {
+  .hero-title {
+    font-size: 2.25rem;
+  }
+}

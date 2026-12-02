@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><Receipt xmlns="http://www.bmd.at/xsd/RECEIPT/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bmd.at/xsd/RECEIPT/1.0/ Receipt.XSD">
+  <Receiptnumber>1063</Receiptnumber>
+  <Receiptdate>2026-07-07T15:41:55</Receiptdate>
+  <ReceiptQRCode>_R1-AT1_1_1-1063_2026-07-07T15:41:55_146,40_0,00_0,00_0,00_0,00_aieDcFBoKTQ=_90E5AA5_tfdXMPFO3yA=_TmVY2nFUcRuIUjc8L53LU7zeTiR1ard4RRg8ROdQSTp3g2jmPHYeRlRNvjGmbLgrjH/0tYwa+8K0so66HvfODQ==</ReceiptQRCode>
+  <Customer>
+    <Name>Bauer Handels GmbH</Name>
+    <Street>Industriestraße 8</Street>
+    <Town>Linz</Town>
+    <Zip>4020</Zip>
+    <Country>Österreich</Country>
+  </Customer>
+  <ItemList>
+    <Item>
+      <Articlenumber>sch001</Articlenumber>
+      <Descripton>Kreuzschlitzschraube 4x30 (Pkg)</Descripton>
+      <Quantity>5</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>1.20</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>boh008</Articlenumber>
+      <Descripton>Holzbohrer 8mm</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>3.50</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>kre003</Articlenumber>
+      <Descripton>Malerkrepp 30mm</Descripton>
+      <Quantity>4</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>1.80</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>han009</Articlenumber>
+      <Descripton>Arbeitshandschuhe Gr.9</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Paar</Unitname>
+      <Amount>4.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>led014</Articlenumber>
+      <Descripton>LED Leuchtmittel E27</Descripton>
+      <Quantity>3</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>2.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>kab200</Articlenumber>
+      <Descripton>Kabelbinder 200mm (100Stk)</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>3.20</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>sdz012</Articlenumber>
+      <Descripton>Schraubenzieher-Set</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>12.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>sil005</Articlenumber>
+      <Descripton>Silikon Dichtmasse weiß</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>5.40</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>san120</Articlenumber>
+      <Descripton>Sandpapier P120 (5Stk)</Descripton>
+      <Quantity>3</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>2.10</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>wsw040</Articlenumber>
+      <Descripton>Wasserwaage 40cm</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>8.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>cut001</Articlenumber>
+      <Descripton>Cuttermesser</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>2.50</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>kle002</Articlenumber>
+      <Descripton>Klebeband transparent</Descripton>
+      <Quantity>5</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>0.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>akz004</Articlenumber>
+      <Descripton>Akkuzelle AA (4Stk)</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>3.60</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>tal003</Articlenumber>
+      <Descripton>Taschenlampe LED</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>9.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>gsc010</Articlenumber>
+      <Descripton>Gartenschlauch 10m</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>14.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>rke001</Articlenumber>
+      <Descripton>Rasenkantenstecher</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>11.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>bld001</Articlenumber>
+      <Descripton>Blumendraht</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Rolle</Unitname>
+      <Amount>1.50</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>mps001</Articlenumber>
+      <Descripton>Malerpinsel-Set</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Set</Unitname>
+      <Amount>6.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>afo405</Articlenumber>
+      <Descripton>Abdeckfolie 4x5m</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>3.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>mue120</Articlenumber>
+      <Descripton>Müllsäcke 120L (10Stk)</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Pkg</Unitname>
+      <Amount>2.40</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+  </ItemList>
+  <PaymentList>
+    <Payment>
+      <Paymenttypenumber>1</Paymenttypenumber>
+      <Descripton>BARZAHLUNG EUR</Descripton>
+      <Amount>150.00</Amount>
+    </Payment>
+    <Payment>
+      <Paymenttypenumber>1</Paymenttypenumber>
+      <Descripton>Retourgeld EUR</Descripton>
+      <Amount>-3.60</Amount>
+    </Payment>
+  </PaymentList>
+</Receipt>

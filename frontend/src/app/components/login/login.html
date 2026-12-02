@@ -1,0 +1,299 @@
+<!-- ========== Background ========== -->
+<div class="glow-bg"></div>
+
+<div class="auth-page">
+  <div class="auth-card">
+  <div class="auth-card-body">
+
+    @if (mode() === 'signin') {
+
+      <h1 class="auth-title">Anmelden</h1>
+      <p class="auth-subtitle">Kein Passwort nötig - melde dich einfach mit Namen und E-Mail an.</p>
+
+      <form class="auth-form" (ngSubmit)="submitSignin()">
+
+        <div class="field">
+          <label for="signin-name">Name</label>
+          <input
+            id="signin-name"
+            type="text"
+            name="name"
+            placeholder="Max Mustermann"
+            required
+            [ngModel]="name()"
+            (ngModelChange)="name.set($event)"
+            [class.invalid]="nameModel.invalid && (nameModel.dirty || nameModel.touched || submitted())"
+            #nameModel="ngModel"
+          />
+          @if (nameModel.invalid && (nameModel.dirty || nameModel.touched || submitted())) {
+            <span class="field-error">Bitte deinen Namen angeben.</span>
+          }
+        </div>
+
+        <div class="field">
+          <label for="signin-email">E-Mail</label>
+          <input
+            id="signin-email"
+            type="email"
+            name="email"
+            placeholder="max@musterfirma.at"
+            required
+            email
+            [ngModel]="email()"
+            (ngModelChange)="email.set($event)"
+            [class.invalid]="emailModel.invalid && (emailModel.dirty || emailModel.touched || submitted())"
+            #emailModel="ngModel"
+          />
+          @if (emailModel.invalid && (emailModel.dirty || emailModel.touched || submitted())) {
+            <span class="field-error">Bitte eine gültige E-Mail-Adresse angeben.</span>
+          }
+        </div>
+
+        @if (error()) {
+          <span class="field-error auth-error">{{ error() }}</span>
+        }
+
+        <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+          {{ isSubmitting() ? 'Wird angemeldet...' : 'Anmelden' }}
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        Noch kein Konto?
+        <button type="button" class="auth-switch-link" (click)="switchMode('signup')">Jetzt registrieren</button>
+      </p>
+
+    } @else {
+
+      <h1 class="auth-title">Konto erstellen</h1>
+      <p class="auth-step-indicator">
+        {{ signupStep() === 'account' ? 'Schritt 1 von 2 - Konto' : 'Schritt 2 von 2 - Firmeninformationen' }}
+      </p>
+
+      @if (signupStep() === 'account') {
+
+        <p class="auth-subtitle">
+          Kein Passwort nötig - Name und E-Mail sind gleichzeitig deine Anmeldedaten.
+        </p>
+
+        <form class="auth-form" (ngSubmit)="goToCompanyStep()">
+
+          <div class="field">
+            <label for="signup-name">Name</label>
+            <input
+              id="signup-name"
+              type="text"
+              name="name"
+              placeholder="Max Mustermann"
+              required
+              [ngModel]="name()"
+              (ngModelChange)="name.set($event)"
+              [class.invalid]="signupNameModel.invalid && (signupNameModel.dirty || signupNameModel.touched || submitted())"
+              #signupNameModel="ngModel"
+            />
+            @if (signupNameModel.invalid && (signupNameModel.dirty || signupNameModel.touched || submitted())) {
+              <span class="field-error">Bitte deinen Namen angeben.</span>
+            }
+          </div>
+
+          <div class="field">
+            <label for="signup-email">E-Mail</label>
+            <input
+              id="signup-email"
+              type="email"
+              name="email"
+              placeholder="max@musterfirma.at"
+              required
+              email
+              [ngModel]="email()"
+              (ngModelChange)="email.set($event)"
+              [class.invalid]="signupEmailModel.invalid && (signupEmailModel.dirty || signupEmailModel.touched || submitted())"
+              #signupEmailModel="ngModel"
+            />
+            @if (signupEmailModel.invalid && (signupEmailModel.dirty || signupEmailModel.touched || submitted())) {
+              <span class="field-error">Bitte eine gültige E-Mail-Adresse angeben.</span>
+            }
+          </div>
+
+          <button type="submit" class="submit-btn">Weiter</button>
+        </form>
+
+      } @else {
+
+        <p class="auth-subtitle">
+          Damit dein erster Beleg gleich aussehen kann wie er soll, brauchen wir noch dein Logo und
+          ein paar Firmeninformationen.
+        </p>
+
+        <form class="auth-form" (ngSubmit)="submitSignup()">
+
+          <span class="field-label-static">Firmenlogo *</span>
+
+          @if (fileUpload(); as upload) {
+            <div class="file-preview">
+              <img [src]="upload.previewUrl" alt="" class="file-preview-image"/>
+              <span class="file-preview-name">{{ upload.file!.name }}</span>
+              <button type="button" class="file-remove-btn" (click)="removeFile()" aria-label="Logo entfernen">
+                ✕
+              </button>
+            </div>
+          } @else {
+            <div
+              class="dropzone"
+              [class.drag-over]="isDragOver()"
+              (drop)="onDrop($event)"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave()"
+            >
+              <label class="upload-btn">
+                Bild wählen
+                <input type="file" hidden accept="image/*" (change)="onFileSelected($event)"/>
+              </label>
+              <span class="dropzone-hint">oder Datei per Drag and Drop hier ablegen</span>
+            </div>
+          }
+
+          @if (fileError()) {
+            <span class="field-error">{{ fileError() }}</span>
+          }
+
+          @if (submitted() && !hasLogo()) {
+            <span class="field-error">Bitte ein Firmenlogo hochladen.</span>
+          }
+
+          <div class="field">
+            <label for="company-name">Name der Firma *</label>
+            <input
+              id="company-name"
+              type="text"
+              name="company-name"
+              placeholder="Musterfirma GmbH"
+              required
+              [ngModel]="company().name"
+              (ngModelChange)="updateCompanyField('name', $event)"
+              [class.invalid]="companyNameModel.invalid && (companyNameModel.dirty || companyNameModel.touched || submitted())"
+              #companyNameModel="ngModel"
+            />
+            @if (companyNameModel.invalid && (companyNameModel.dirty || companyNameModel.touched || submitted())) {
+              <span class="field-error">Bitte den Firmennamen angeben.</span>
+            }
+          </div>
+
+          <div class="field-row">
+            <div class="field field-grow">
+              <label for="street">Straße *</label>
+              <input
+                id="street"
+                type="text"
+                name="street"
+                placeholder="Müllerstraße"
+                required
+                [ngModel]="company().street"
+                (ngModelChange)="updateCompanyField('street', $event)"
+                [class.invalid]="streetModel.invalid && (streetModel.dirty || streetModel.touched || submitted())"
+                #streetModel="ngModel"
+              />
+              @if (streetModel.invalid && (streetModel.dirty || streetModel.touched || submitted())) {
+                <span class="field-error">Bitte die Straße angeben.</span>
+              }
+            </div>
+            <div class="field field-small">
+              <label for="house-number">Hausnummer *</label>
+              <input
+                id="house-number"
+                type="text"
+                name="house-number"
+                placeholder="12A"
+                required
+                [ngModel]="company().houseNumber"
+                (ngModelChange)="updateCompanyField('houseNumber', $event)"
+                [class.invalid]="houseNumberModel.invalid && (houseNumberModel.dirty || houseNumberModel.touched || submitted())"
+                #houseNumberModel="ngModel"
+              />
+              @if (houseNumberModel.invalid && (houseNumberModel.dirty || houseNumberModel.touched || submitted())) {
+                <span class="field-error">Pflichtfeld.</span>
+              }
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field field-grow">
+              <label for="city">Stadt *</label>
+              <input
+                id="city"
+                type="text"
+                name="city"
+                placeholder="Musterstadt"
+                required
+                [ngModel]="company().city"
+                (ngModelChange)="updateCompanyField('city', $event)"
+                [class.invalid]="cityModel.invalid && (cityModel.dirty || cityModel.touched || submitted())"
+                #cityModel="ngModel"
+              />
+              @if (cityModel.invalid && (cityModel.dirty || cityModel.touched || submitted())) {
+                <span class="field-error">Bitte den Ort angeben.</span>
+              }
+            </div>
+            <div class="field field-small">
+              <label for="postal-code">Postleitzahl *</label>
+              <input
+                id="postal-code"
+                type="text"
+                name="postal-code"
+                placeholder="1234"
+                required
+                [ngModel]="company().postalCode"
+                (ngModelChange)="updateCompanyField('postalCode', $event)"
+                [class.invalid]="postalCodeModel.invalid && (postalCodeModel.dirty || postalCodeModel.touched || submitted())"
+                #postalCodeModel="ngModel"
+              />
+              @if (postalCodeModel.invalid && (postalCodeModel.dirty || postalCodeModel.touched || submitted())) {
+                <span class="field-error">Pflichtfeld.</span>
+              }
+            </div>
+            <div class="field field-small">
+              <label for="country">Land *</label>
+              <select
+                id="country"
+                name="country"
+                required
+                [ngModel]="company().country"
+                (ngModelChange)="updateCompanyField('country', $event)"
+                [class.invalid]="countryModel.invalid && (countryModel.dirty || countryModel.touched || submitted())"
+                #countryModel="ngModel"
+              >
+                <option value="" disabled selected>Bitte wählen</option>
+                @for (c of countries; track c.code) {
+                  <option [value]="c.code">{{ c.code }}</option>
+                }
+              </select>
+              @if (countryModel.invalid && (countryModel.dirty || countryModel.touched || submitted())) {
+                <span class="field-error">Bitte ein Land wählen.</span>
+              }
+            </div>
+          </div>
+
+          @if (error()) {
+            <span class="field-error auth-error">{{ error() }}</span>
+          }
+
+          <div class="auth-step-actions">
+            <button type="button" class="back-btn" (click)="goBackToAccountStep()">Zurück</button>
+            <button type="submit" class="submit-btn" [disabled]="isSubmitting()">
+              {{ isSubmitting() ? 'Konto wird erstellt...' : 'Konto erstellen' }}
+            </button>
+          </div>
+        </form>
+
+      }
+
+      <p class="auth-switch">
+        Bereits ein Konto?
+        <button type="button" class="auth-switch-link" (click)="switchMode('signin')">Jetzt anmelden</button>
+      </p>
+
+    }
+
+  </div>
+  </div>
+</div>

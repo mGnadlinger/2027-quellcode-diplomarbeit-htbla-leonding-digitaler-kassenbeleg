@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?><Receipt xmlns="http://www.bmd.at/xsd/RECEIPT/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bmd.at/xsd/RECEIPT/1.0/ Receipt.XSD">
+  <Receiptnumber>1058</Receiptnumber>
+  <Receiptdate>2026-07-07T14:52:12</Receiptdate>
+  <ReceiptQRCode>_R1-AT1_1_1-1058_2026-07-07T14:52:12_61,60_0,00_0,00_0,00_0,00_VDXa/BCCv0w=_90E5AA5_NZY445VaU3g=_7NwcUGi1pnVPqYITASfvuA3s9fnmIFY/95uMufzSaU3lirY2dV2dCUBq2GQ7j+U82FHyakb/4ISc8d0Z5n+daQ==</ReceiptQRCode>
+  <Customer>
+    <Name>Allinger Hoch &amp; Tiefbau GesmbH.</Name>
+    <Street>Zellergasse 13</Street>
+    <Town>Steyr</Town>
+    <Zip>4400</Zip>
+    <Country>Österreich</Country>
+  </Customer>
+  <ItemList>
+    <Item>
+      <Articlenumber>z002</Articlenumber>
+      <Descripton>Laser Mouse USB</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>39.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>z001</Articlenumber>
+      <Descripton>Stromkabel 1,8 m</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>1.80</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>dru002</Articlenumber>
+      <Descripton>Druckpatrone BMD-Edition schwarz für HP Officejet 4620</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>19.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+  </ItemList>
+  <PaymentList>
+    <Payment>
+      <Paymenttypenumber>1</Paymenttypenumber>
+      <Descripton>BARZAHLUNG EUR</Descripton>
+      <Amount>65.00</Amount>
+    </Payment>
+    <Payment>
+      <Paymenttypenumber>1</Paymenttypenumber>
+      <Descripton>Retourgeld EUR</Descripton>
+      <Amount>-3.40</Amount>
+    </Payment>
+  </PaymentList>
+</Receipt>

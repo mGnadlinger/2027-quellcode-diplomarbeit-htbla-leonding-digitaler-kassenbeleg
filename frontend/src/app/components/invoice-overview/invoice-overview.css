@@ -1,0 +1,623 @@
+
+.glow-bg {
+  position: fixed;
+  inset: -20%;
+  background-color: var(--page-bg);
+  z-index: -1;
+}
+
+.glow-bg::before,
+.glow-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+/* Large, soft-edged gradient streaks in the background - spread apart and toned down so they
+   read as distinct streaks instead of blurring into one flat peach wash */
+.glow-bg::before {
+  background-image: radial-gradient(ellipse 38% 26% at 12% 14%, rgba(var(--accent-rgb), 0.36), transparent 52%),
+  radial-gradient(ellipse 24% 42% at 88% 20%, rgba(var(--accent-rgb), 0.28), transparent 56%),
+  radial-gradient(ellipse 42% 20% at 76% 88%, rgba(var(--accent-rgb), 0.24), transparent 52%);
+  filter: blur(28px);
+}
+
+/* Smaller, sharper accents on top for contrast and depth - same accent hue throughout,
+   only opacity/size varied, so the glow doesn't drift toward red or yellow */
+.glow-bg::after {
+  background-image: radial-gradient(circle at 15% 82%, rgba(var(--accent-rgb), 0.48), transparent 15%),
+  radial-gradient(circle at 65% 10%, rgba(var(--accent-rgb), 0.42), transparent 13%),
+  radial-gradient(circle at 88% 55%, rgba(var(--accent-rgb), 0.26), transparent 16%);
+  filter: blur(10px);
+}
+
+/* Middle patch, on its own element rather than a stacked gradient - only way to give it a
+   tilted (non axis-aligned) oval shape, since radial-gradient ellipses can't be rotated */
+.schlieren-mid {
+  position: absolute;
+  top: 48%;
+  left: 50%;
+  width: 29%;
+  height: 22%;
+  transform: translate(-50%, -50%) rotate(20deg);
+  background: radial-gradient(ellipse at center, rgba(var(--accent-rgb), 0.34), transparent 70%);
+  filter: blur(22px);
+}
+
+
+.flex-container {
+  display: flex;
+  gap: 20px; /* Gap between the boxes */
+  width: 100%;
+  align-items: flex-start; /* Columns are no longer stretched to equal height */
+}
+
+/* ========== Customize Container ========== */
+.invoices-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  width: 40rem;
+  margin-left: 25%;
+  margin-right: 5%;
+  padding: 1.5rem 1rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ----- Card ----- */
+
+.card {
+  position: relative;
+  background: var(--card-bg);
+  border: 0.0625rem solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.0625rem 0.1875rem var(--shadow-color);
+  overflow: hidden;
+  flex-shrink: 0; /* IMPORTANT: prevents the cards from being squeezed in the flex layout! */
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 1.25rem 1.5rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  color: var(--text-primary);
+}
+
+/* Leaves room above the title so it doesn't sit under the .invoice-card-views badge, which is
+   positioned absolutely in the top-left corner of the surrounding .card */
+.card-header-with-views {
+  padding-top: 2.5rem;
+}
+
+.card-header:hover {
+  background-color: rgba(0, 0, 0, 0.015);
+}
+
+.card-header:focus-visible {
+  outline: 0.125rem solid var(--accent);
+  outline-offset: -0.125rem;
+}
+
+.card-header.card-active {
+  border: 0.02rem solid var(--border-color);
+  border-left-width: 0.3125rem;
+  border-left-color: var(--accent);
+  border-radius: 0.75rem;
+  box-shadow: 0 0 10px 2px rgba(0, 0, 0, 0.14);
+}
+
+.card-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+/* ----- Invoice list ----- */
+
+.invoice-list-section {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1rem 1.25rem;
+  margin-top: 0.5rem;
+}
+
+.section-title {
+  grid-column: 1 / -1;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin: 0;
+}
+
+.invoice-list-status {
+  grid-column: 1 / -1;
+  color: var(--text-secondary);
+}
+
+.personalization-heading {
+  grid-column: 1 / -1;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #000;
+  margin: 0.5rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e3e3e3;
+}
+
+.personalization-heading:first-child {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+.personalization-heading-skeleton {
+  grid-column: 1 / -1;
+  margin: 0.5rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid #e3e3e3;
+}
+
+.cash-register-row {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: -0.5rem 0 0.25rem;
+}
+
+.cash-register-label {
+  font-size: 0.75rem;
+  color: #000;
+}
+
+.cash-register-value {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: monospace;
+  font-size: 0.8rem;
+  color: #000;
+  cursor: pointer;
+  letter-spacing: 0.05em;
+}
+
+.cash-register-value:hover {
+  opacity: 0.7;
+}
+
+.cash-register-copy {
+  display: inline-flex;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #000;
+  cursor: pointer;
+  font-size: 0.75rem;
+}
+
+.cash-register-copy:hover {
+  opacity: 0.7;
+}
+
+.cash-register-copy.copied {
+  color: #4CAF50;
+}
+
+/* Invoice cards sit in a two-column grid, so they shouldn't shrink-to-fit like the flex cards above */
+.invoice-list-section .card {
+  width: auto;
+}
+
+.invoice-card-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.invoice-card-date {
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+
+.invoice-card-views {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.15rem 0.4rem;
+  border-radius: 0.625rem;
+  background: var(--card-bg);
+  box-shadow: 0 0.0625rem 0.1875rem var(--shadow-color);
+  font-size: 0.7rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  pointer-events: none;
+}
+
+.invoice-card-amount {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+
+/* ========== Preview Container ========== */
+
+.preview-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  min-width: 25rem;
+  width: 25rem;
+  margin: 1.5rem;
+  z-index: 1;
+
+  /* Stays put while the page scrolls and only scrolls within its own box */
+  position: sticky;
+  top: calc(1.5rem + 80px);
+  min-height: calc(100vh - 3rem - 80px);
+  maX-height: calc(100vh - 3rem - 80px);
+  overflow-y: auto;
+
+  background: var(--card-bg);
+  border: 0.0625rem solid var(--border-color);
+  border-radius: 0.75rem;
+  box-shadow: 0 0.0625rem 0.1875rem var(--shadow-color);
+}
+
+/* No invoice selected yet: drop the card look, only the hint text remains */
+.preview-container-empty {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+/* ----- Overlay Box ----- */
+.orange_box {
+  background-color: var(--accent);
+  width: 100%;
+  height: 2.5rem;
+  margin: 0;
+}
+
+/* ----- Company header ----- */
+.logo {
+  width: 50%;
+  margin: 0.75rem auto;
+}
+
+.logo > img {
+  width: 100%;
+}
+
+.address-block {
+  text-align: center;
+  font-size: 1rem;
+}
+
+.address-block > .big {
+  font-size: 1.5rem;
+  line-height: 2rem;
+  font-weight: 700;
+}
+
+/* ----- Receipt info ----- */
+.receipt-container {
+  width: 90%;
+  margin: 0 auto;
+  font-family: sans-serif;
+}
+
+.receipt-title {
+  text-align: center;
+  font-size: 2rem;
+  margin-bottom: 0.5rem;
+}
+
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+  margin-bottom: 1rem;
+}
+
+.receipt-line_address {
+  text-align: right;
+}
+
+.receipt-line_description {
+  font-weight: 500;
+}
+
+/* Container */
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+/* Wraps a swapped-in content block (real receipt / actions) so it can fade in as a whole,
+   while reproducing the flex/gap spacing .container would otherwise give its direct children. */
+.receipt-fade-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.invoice-preview-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40vh;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 1.05rem;
+}
+
+/* ----- Invoice table ----- */
+.table-container {
+  width: 100%;
+  max-width: 100vw;
+  padding: 0 2.5%;
+  overflow-x: auto; /* the table must fit rather than scroll */
+  background-color: var(--color-white);
+  margin-top: 2rem;
+  box-sizing: border-box;
+}
+
+.invoice-table {
+  width: 100%;
+  max-width: 100%;
+  border-collapse: collapse;
+  color: var(--color-black);
+  font-size: 1rem;
+  table-layout: fixed;
+}
+
+/* Invoice table columns (class-based since the "Einzelpreis" column is optional and shifts positions) */
+.invoice-table .col-qty {
+  width: 10%;
+}
+
+.invoice-table .col-description {
+  width: 40%;
+}
+
+.invoice-table .col-price {
+  width: 15%;
+  padding-right: 10px;
+}
+
+.invoice-table .col-tax {
+  width: 10%;
+  padding-left: 5px;
+}
+
+.invoice-table .col-total {
+  width: 20%;
+  max-width: 20%;
+}
+
+.invoice-table .col-highlight {
+  outline: 2px dashed var(--accent);
+  outline-offset: -2px;
+  transition: outline-color 0.2s ease;
+}
+
+.invoice-table th,
+.invoice-table td {
+  overflow: hidden;
+  padding-left: 0;
+  padding-right: 4px;
+}
+
+.invoice-table th {
+  font-weight: bold;
+  padding-top: 12px;
+  padding-bottom: 12px;
+  border-top: 3px solid var(--color-black);
+  border-bottom: 2px solid var(--color-black);
+}
+
+.invoice-table td {
+  padding-top: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--divider-color);
+}
+
+.invoice-description {
+  font-weight: bold;
+  white-space: normal;
+  overflow-wrap: anywhere; /* more reliable than break-word */
+  word-break: break-word;
+  hyphens: auto;
+}
+
+/* Text alignments */
+.text-left {
+  text-align: left;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.invoice-table tfoot td {
+  padding: 16px 8px;
+  border-bottom: 3px solid var(--color-black);
+}
+
+.total-label {
+  font-weight: bold;
+  font-size: 1.125rem;
+  text-align: left;
+}
+
+.tax-note {
+  font-size: 0.75rem;
+  font-weight: bold;
+  margin-left: 4px;
+}
+
+.total-amount {
+  font-weight: bold;
+  font-size: 1.25rem;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* ----- VAT breakdown ----- */
+.tax-container {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1.2fr;
+  gap: 8px 12px;
+  width: 80%;
+  margin-left: 20%;
+  padding: 3%;
+  padding-bottom: 1%;
+  color: var(--color-black);
+  box-sizing: border-box;
+}
+
+.tax-header {
+  font-weight: bold;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+.tax-value {
+  font-weight: 400;
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
+/* ----- Payment method ----- */
+.payment-container {
+  width: 90%;
+  margin: 0 auto;
+  font-family: sans-serif;
+}
+
+.payment-line {
+  display: flex;
+  justify-content: space-between;
+  font-size: 1rem;
+  font-weight: bold;
+}
+
+/* ----- Signature QR code ----- */
+.qr-container {
+  display: flex;
+  width: 40%;
+  aspect-ratio: 1 / 1;
+  background-color: var(--color-black);
+  margin: 0 auto;
+  margin-bottom: 1rem;
+  color: var(--color-white);
+  text-align: center;
+  justify-content: center; /* Centers horizontally */
+  align-items: center; /* Centers vertically */
+
+}
+
+.qr-container > svg {
+  width: 100%;
+}
+
+/* ----- Custom fields ----- */
+.custom-field-image {
+  width: 90%;
+  margin: auto;
+}
+
+.custom-field-image > img {
+  width: 100%;
+}
+
+/* ----- Action button ----- */
+.action-title {
+  text-align: center;
+  font-size: 1.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.action_buttons {
+  /* Fallback values – background/text are set dynamically inline based on the accent color */
+  border: none;
+  border-radius: 2.5rem;
+  background-color: var(--accent);
+  color: var(--color-black);
+  -webkit-text-fill-color: var(--color-black);
+  width: 80%;
+  margin-left: 10%;
+  margin-top: 1.5rem;
+  padding: 0.75rem;
+  font-weight: bold;
+  font-size: 1rem;
+}
+
+/* ----- Credits ----- */
+.address_bmd {
+  text-align: center;
+  font-size: 0.8rem;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+}
+
+.credits_bmd {
+  text-align: center;
+  font-size: 0.9rem;
+  margin: 1.5rem auto;
+  padding: 0 1rem;
+  color: rgba(var(--accent-rgb), 0.7);
+}
+
+.custom-field-slot {
+  min-height: 1.6em;
+  width: 95%;
+  margin: auto;
+}
+
+.field-highlight {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+  transition: outline-color 0.2s ease;
+}
+
+.custom-field-text {
+  margin-left: 1rem;
+  margin-right: 1rem;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.custom-field-slot {
+  min-height: 1.6em;
+  width: 95%;
+  margin: auto;
+}
+
+.field-highlight {
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+  transition: outline-color 0.2s ease;
+  margin: auto;
+  width: 90%;
+}

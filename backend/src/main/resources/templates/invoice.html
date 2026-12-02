@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8"/>
+    <style>
+        @page {
+            size: A4;
+            /* running-header height is otherwise constant (see the always-render placeholder
+               lines in the address block and the TOP element placeholder further down) - the only
+               part that actually varies is the TOP custom element itself, so its own height
+               (.custom-elements-row margin 6pt+6pt + 12pt line-height + the 2px/1.5pt divider hr
+               below it = ~28pt) is the only thing subtracted when it's empty. If this still leaves
+               a visible gap or starts clipping content, adjust the 232pt value below. */
+            margin-top: {#if invoice.personalizationDto && invoice.personalizationDto.customElementsListDto.size() > 0 && !invoice.personalizationDto.customElementsListDto.get(0).isEmpty}260pt{#else}232pt{/if};
+            margin-bottom: 90pt;
+            @top-center {
+                content: element(pageHeader);
+                vertical-align: top;
+            }
+
+            @bottom-center {
+                content: element(pageFooter);
+                vertical-align: top;
+            }
+
+        }
+
+        @font-face {
+            font-family: 'DM Sans';
+            src: url('fonts/DMSans-Regular.ttf');
+            font-weight: normal;
+        }
+
+        @font-face {
+            font-family: 'DM Sans';
+            src: url('fonts/DMSans-Bold.ttf');
+            font-weight: bold;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            color: #222;
+            font-size: 10pt;
+        }
+
+        /* ----- RECURRING HEADER (repeats on every page) ----- */
+        #running-header {
+            position: running(pageHeader);
+            margin-top: 30pt;
+            width: 100%;
+        }
+
+        /* ----- RECURRING FOOTER (repeats on every page): the bottom custom elements ----- */
+        #running-footer {
+            position: running(pageFooter);
+            width: 100%;
+        }
+
+        /* ----- Company header ----- */
+        .header {
+            display: table;
+            width: 100%;
+            margin-bottom: 5pt;
+            padding: 5pt 10pt;
+        }
+
+        .logo {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+            text-align: right;
+        }
+
+        .logo > img {
+            height: 50pt;
+        }
+
+        .address {
+            display: table-cell;
+            width: 50%;
+            vertical-align: top;
+            text-align: left;
+        }
+
+        .address > p {
+            margin: 0;
+        }
+
+        /* Header: company name large/bold, address normal below it */
+        .address > .company-name {
+            font-weight: 700;
+            font-size: 12pt;
+            margin-bottom: 2pt;
+        }
+
+        .address > .address-line {
+            font-size: 9pt;
+        }
+
+        /* Contact (phone/email/web) as its own smaller, greyer block below the address */
+        .address > .contact {
+            font-size: 8pt;
+            color: #666666;
+            margin-top: 3pt;
+        }
+
+        /* Gap between phone/email line -> website line smaller than the gap before it */
+        .address > .contact + .contact {
+            margin-top: 2pt;
+        }
+
+        /* Tax number + VAT ID: even smaller than the contact block, at the very bottom of the address */
+        .address > .legal {
+            font-size: 7pt;
+            color: #666666;
+            margin-top: 3pt;
+        }
+
+        /* ----- Receipt info ----- */
+        .receipt-container {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            margin-top: 5pt;
+        }
+
+        .receipt-container_box {
+            display: table-cell;
+            width: 45%;
+            padding: 5pt 10pt;
+            vertical-align: top;
+        }
+
+        .receipt-container_spacer {
+            display: table-cell;
+        }
+
+        /* The "Rechnung" title deliberately sits in the invoice table's table-head rather than in the
+           running page header: -fs-table-paginate only repeats the table-head on pages where the table
+           actually shows rows - so the title no longer appears on a follow-up page that only contains
+           custom elements */
+        .invoice-table .invoice-title-cell {
+            text-align: center;
+            font-size: 18pt;
+            font-weight: bold;
+            padding: 5pt 0 10pt 0;
+            border-top: none;
+            border-bottom: none;
+        }
+
+        .receipt-row {
+            display: table;
+            width: 100%;
+            font-size: 9pt;
+            margin-bottom: 4pt;
+        }
+
+        .receipt-row > span {
+            display: table-cell;
+        }
+
+        .receipt-row > span:last-child {
+            text-align: right;
+        }
+
+        .receipt-row_address {
+            display: table-cell;
+            text-align: right;
+        }
+
+        .receipt-row_description {
+            display: table-cell;
+            font-weight: 600;
+            text-align: left;
+        }
+
+        /* Page number "X von Y": counter(pages) is resolved by openhtmltopdf via two-pass rendering */
+        .receipt-row_page-number::before {
+            content: counter(page) " von " counter(pages);
+        }
+
+        /* ----- Invoice ----- */
+        .table-container {
+            box-sizing: border-box;
+            margin-top: 10pt;
+        }
+
+        .invoice-table {
+            width: 100%;
+            max-width: 100%;
+            border-collapse: collapse;
+            color: #000000;
+            font-size: 10pt;
+            table-layout: fixed;
+            -fs-table-paginate: paginate;
+        }
+
+        /* Invoice columns - kept as narrow as their content needs (short numbers/rates) so
+           col-description, the only column without a fixed width, gets to keep as much of the
+           remaining space as possible */
+        .invoice-table .col-pos {
+            width: 6%;
+        }
+
+        .invoice-table .col-quantity {
+            width: 5%;
+        }
+
+        /* col-description deliberately has no fixed width: with table-layout: fixed it
+           automatically takes up the space the other (fixed-width) columns leave over -
+           that way the width stays correct even when Pos./price are hidden */
+
+        .invoice-table .col-price {
+            width: 13%;
+            padding-right: 10px;
+        }
+
+        .invoice-table .col-tax {
+            width: 9%;
+            padding-left: 5px;
+        }
+
+        .invoice-table .col-total {
+            width: 13%;
+        }
+
+        .invoice-table th,
+        .invoice-table td {
+            overflow: hidden;
+        }
+
+        .invoice-table th {
+            font-weight: bold;
+            padding: 5pt;
+            border-top: 2px solid #000000;
+            border-bottom: 1px solid #000000;
+        }
+
+        .invoice-table td {
+            padding: 5pt;
+            border-bottom: 0.5px solid #e5e5e5;
+        }
+
+        /* Prevents ugly page breaks in the middle of a table row */
+        .invoice-table tr {
+            page-break-inside: avoid;
+        }
+
+        /* overflow-wrap/word-break/hyphens aren't supported by openhtmltopdf (silently ignored) -
+           as a result, long compound words (e.g. "Kreuzschlitzschraube") didn't wrap, but instead
+           got cut off by overflow:hidden on .invoice-table td. word-wrap:break-word is the
+           (older) variant for this that openhtmltopdf actually supports. */
+        .invoice-description {
+            white-space: normal;
+            word-wrap: break-word;
+        }
+
+        /* Alignments */
+        .text-left {
+            text-align: left;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .text-right {
+            text-align: right;
+        }
+
+        .invoice-total-table {
+            width: 100%;
+            max-width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .invoice-total-table td {
+            width: 50%;
+            padding: 10pt;
+            border-bottom: 3px double #000000;
+        }
+
+        .total-label {
+            font-weight: bold;
+            font-size: 15.6pt;
+            text-align: left;
+        }
+
+        .tax-note {
+            font-size: 10pt;
+            font-weight: bold;
+            margin-left: 4px;
+        }
+
+        .total-amount {
+            font-weight: bold;
+            font-size: 15pt;
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        /* ----- VAT listing ----- */
+        .vat-container {
+            display: table;
+            width: 60%;
+            margin-left: 40%;
+            padding-bottom: 10pt;
+            margin-top: 15pt;
+            color: #000000;
+            box-sizing: border-box;
+            border-collapse: separate;
+            border-spacing: 12px 8px;
+            page-break-inside: avoid; /* Prevents the tax table from being torn apart */
+        }
+
+        .vat-row {
+            display: table-row;
+        }
+
+        .vat-header {
+            display: table-cell;
+            font-weight: bold;
+            font-size: 10pt;
+            white-space: nowrap;
+        }
+
+        .vat-value {
+            display: table-cell;
+            font-weight: 400;
+            font-size: 10pt;
+            white-space: nowrap;
+        }
+
+        .vat-header.text-right,
+        .vat-value.text-right {
+            text-align: right;
+        }
+
+        /* ----- Payment method ----- */
+        .payment-container {
+            padding: 10pt;
+            margin: 0 auto;
+            page-break-inside: avoid;
+        }
+
+        .payment-row {
+            display: table;
+            width: 100%;
+            font-size: 10pt;
+            font-weight: bold;
+        }
+
+        .payment-row > span {
+            display: table-cell;
+        }
+
+        .payment-row > span:last-child {
+            text-align: right;
+        }
+
+        /* ----- Verification QR-Code (Jetzt dynamisch am Dokumentenende) ----- */
+        .verification {
+            margin-top: 20pt;
+            text-align: center;
+            page-break-inside: avoid;
+        }
+
+        .verification > img {
+            height: 70pt;
+            width: auto;
+        }
+
+        /* ----- Custom elements (footer area) ----- */
+        /* display:table + table-layout:fixed without a fixed width per cell distributes the width
+           automatically and evenly across however many boxes actually get rendered (1, 2, or 3) */
+        .custom-elements-row {
+            display: table;
+            width: 100%;
+            table-layout: fixed;
+            margin: 6pt 0;
+        }
+
+        .bottom_left,
+        .bottom_center,
+        .bottom_right,
+        .top_center {
+            display: table-cell;
+            vertical-align: top;
+            padding: 0 8pt;
+        }
+
+        /* sits between the two divider lines below the company header, so it's centered
+           between them rather than flush with the top one */
+        .top_center {
+            vertical-align: middle;
+        }
+
+        .bottom_left img,
+        .bottom_center img,
+        .bottom_right img,
+        .top_center img {
+            max-width: 100%;
+            width: auto;
+            height: auto;
+        }
+
+        /* Custom element image sizes - "medium" (60pt) matches the old fixed max-height so existing
+           personalizations (elementSize defaults to MEDIUM, see PersonalizationDtoService) look the same */
+        .bottom_left img.size-small,
+        .bottom_center img.size-small,
+        .bottom_right img.size-small,
+        .top_center img.size-small {
+            max-height: 30pt;
+        }
+
+        .bottom_left img.size-medium,
+        .bottom_center img.size-medium,
+        .bottom_right img.size-medium,
+        .top_center img.size-medium {
+            max-height: 60pt;
+        }
+
+        .bottom_left img.size-large,
+        .bottom_center img.size-large,
+        .bottom_right img.size-large,
+        .top_center img.size-large {
+            max-height: 90pt;
+        }
+
+        /* explicit margin (instead of the browser/renderer default ~1em paragraph margin) so the
+           TOP element's height is exactly predictable - needed to size @page/margin-top correctly
+           for the "no TOP element" case, see the margin-top calc above */
+        .top_center p {
+            margin: 0;
+            line-height: 12pt;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Company info -->
+<div id="running-header">
+    <div class="header">
+        <div class="address">
+            {#if invoice.personalizationDto}
+            <p class="company-name">{invoice.personalizationDto.companyDto.name}</p>
+            <p class="address-line">{invoice.personalizationDto.companyDto.street} {invoice.personalizationDto.companyDto.houseNumber}, {invoice.personalizationDto.companyDto.postalCode} {invoice.personalizationDto.companyDto.city} {invoice.personalizationDto.companyDto.country}</p>
+
+            <!-- these three lines always render (blank when the underlying field isn't set), so the
+                 address block has the same height for every company - see the TOP custom element
+                 placeholder further down for why that matters -->
+            <p class="contact">{#if invoice.personalizationDto.companyDto.phone || invoice.personalizationDto.companyDto.email}{invoice.personalizationDto.companyDto.phone}{#if invoice.personalizationDto.companyDto.phone && invoice.personalizationDto.companyDto.email} · {/if}{invoice.personalizationDto.companyDto.email}{#else}&#160;{/if}</p>
+
+            <p class="contact">{#if invoice.personalizationDto.companyDto.website}{invoice.personalizationDto.companyDto.website}{#else}&#160;{/if}</p>
+
+            <p class="legal">{#if invoice.personalizationDto.companyDto.taxNumber || invoice.personalizationDto.companyDto.vatId}{#if invoice.personalizationDto.companyDto.taxNumber}StNr: {invoice.personalizationDto.companyDto.taxNumber}{/if}{#if invoice.personalizationDto.companyDto.taxNumber && invoice.personalizationDto.companyDto.vatId} · {/if}{#if invoice.personalizationDto.companyDto.vatId}UID: {invoice.personalizationDto.companyDto.vatId}{/if}{#else}&#160;{/if}</p>
+            {/if}
+        </div>
+        <div class="logo">
+            {#if invoice.personalizationDto && invoice.personalizationDto.companyDto.logoBase64}
+            <img src="data:image/png;base64,{invoice.personalizationDto.companyDto.logoBase64}"
+                 alt="Logo"/>
+            {/if}
+        </div>
+    </div>
+
+    <!-- the row below always renders, with an invisible placeholder paragraph when there's no TOP
+         custom element, so the running header has the same total height on every invoice - the page's
+         top margin box has a fixed size (see @page/margin-top), so a shorter running header just
+         leaves unused space before "Rechnung" instead of the elements staying flush after each other.
+         the hr above it stays conditional though, so an empty invoice doesn't show two divider lines
+         with nothing in between -->
+<!--    {#if invoice.personalizationDto && invoice.personalizationDto.customElementsListDto.size() > 0 && !invoice.personalizationDto.customElementsListDto.get(0).isEmpty}-->
+<!--    <hr style="border: 0; height: 2px; background-color: #e3e3e3; width: 100%; margin: auto;"/>-->
+<!--    {/if}-->
+
+    <div class="custom-elements-row">
+
+        <div class="top_center {#if invoice.personalizationDto && invoice.personalizationDto.customElementsListDto.size() > 0 && !invoice.personalizationDto.customElementsListDto.get(0).isEmpty && invoice.personalizationDto.customElementsListDto.get(0).elementAlignment == ElementAlignment:LEFT}text-left{#else if invoice.personalizationDto && invoice.personalizationDto.customElementsListDto.size() > 0 && !invoice.personalizationDto.customElementsListDto.get(0).isEmpty && invoice.personalizationDto.customElementsListDto.get(0).elementAlignment == ElementAlignment:RIGHT}text-right{#else}text-center{/if}">
+            {#if invoice.personalizationDto && invoice.personalizationDto.customElementsListDto.size() > 0 && !invoice.personalizationDto.customElementsListDto.get(0).isEmpty}
+            {#if invoice.personalizationDto.customElementsListDto.get(0).elementType == ElementType:IMAGE}
+            <img class="{#if invoice.personalizationDto.customElementsListDto.get(0).elementSize == ElementSize:SMALL}size-small{#else if invoice.personalizationDto.customElementsListDto.get(0).elementSize == ElementSize:LARGE}size-large{#else}size-medium{/if}"
+                 src="data:image/png;base64,{invoice.personalizationDto.customElementsListDto.get(0).imageValueBase64}"
+                 alt="Benutzerdefiniertes Element"/>
+            {/if}
+
+            {#if invoice.personalizationDto.customElementsListDto.get(0).elementType == ElementType:TEXT}
+            <p>{invoice.personalizationDto.customElementsListDto.get(0).textValue}</p>
+            {/if}
+            {#else}
+            <p>&#160;</p>
+            {/if}
+        </div>
+
+    </div>
+
+    <hr style="border: 0; height: 2px; background-color: #e3e3e3; width: 100%; margin: auto;"/>
+
+    <!-- Receipt info -->
+    <div class="receipt-container">
+        <div class="receipt-container_box">
+            <div class="receipt-row">
+                <span class="receipt-row_description">Datum, Uhrzeit</span>
+                <span>{invoice.receiptDate.format('dd.MM.yyyy, HH:mm')}</span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-row_description">Rechnungsnummer</span>
+                <span>{invoice.receiptNumber}</span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-row_description">Kassennummer</span>
+                <span>{invoice.cashRegisterNumber}</span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-row_description">Seite</span>
+                <span class="receipt-row_page-number"></span>
+            </div>
+        </div>
+
+        <div class="receipt-container_spacer"></div>
+
+        <div class="receipt-container_box">
+            <!-- IF -->
+            {#if invoice.customer}
+            <div class="receipt-row">
+                <span class="receipt-row_description">Kundennummer</span>
+                <span>{invoice.customer.customerNumber}</span>
+            </div>
+
+            <div class="receipt-row">
+                <span class="receipt-row_description">Kunde</span>
+                <div class="receipt-row_address">
+                    {invoice.customer.name}
+                    <br/>
+                    {invoice.customer.street}, {invoice.customer.zip} {invoice.customer.town}
+                    <br/>
+                    {invoice.customer.country}
+                </div>
+            </div>
+            {/if}
+        </div>
+    </div>
+</div>
+
+<!-- Page footer: the bottom custom elements, repeats on every page via position: running(pageFooter).
+     Needs to sit here (early in the flow), not further down near where the elements visually belong -
+     a running element only becomes the "current" one for its margin box from the point in the document
+     flow where it appears onward, so placing it near the end only showed it on the very last page. -->
+<div id="running-footer">
+
+    {#if invoice.personalizationDto && invoice.personalizationDto.customElementsListDto.size() > 3}
+    {#if !invoice.personalizationDto.customElementsListDto.get(1).isEmpty || !invoice.personalizationDto.customElementsListDto.get(2).isEmpty || !invoice.personalizationDto.customElementsListDto.get(3).isEmpty}
+
+    <hr style="border: 0; height: 2px; background-color: #e3e3e3; width: 100%; margin: auto;"/>
+
+    <div class="custom-elements-row">
+
+    {#if !invoice.personalizationDto.customElementsListDto.get(1).isEmpty}
+    <div class="bottom_left {#if invoice.personalizationDto.customElementsListDto.get(1).elementAlignment == ElementAlignment:LEFT}text-left{#else if invoice.personalizationDto.customElementsListDto.get(1).elementAlignment == ElementAlignment:RIGHT}text-right{#else}text-center{/if}">
+        {#if invoice.personalizationDto.customElementsListDto.get(1).elementType == ElementType:IMAGE}
+        <img class="{#if invoice.personalizationDto.customElementsListDto.get(1).elementSize == ElementSize:SMALL}size-small{#else if invoice.personalizationDto.customElementsListDto.get(1).elementSize == ElementSize:LARGE}size-large{#else}size-medium{/if}"
+             src="data:image/png;base64,{invoice.personalizationDto.customElementsListDto.get(1).imageValueBase64}"
+             alt="Benutzerdefiniertes Element"/>
+        {/if}
+
+        {#if invoice.personalizationDto.customElementsListDto.get(1).elementType == ElementType:TEXT}
+        <p>{invoice.personalizationDto.customElementsListDto.get(1).textValue}</p>
+        {/if}
+    </div>
+    {/if}
+
+    {#if !invoice.personalizationDto.customElementsListDto.get(2).isEmpty}
+    <div class="bottom_center {#if invoice.personalizationDto.customElementsListDto.get(2).elementAlignment == ElementAlignment:LEFT}text-left{#else if invoice.personalizationDto.customElementsListDto.get(2).elementAlignment == ElementAlignment:RIGHT}text-right{#else}text-center{/if}">
+        {#if invoice.personalizationDto.customElementsListDto.get(2).elementType == ElementType:IMAGE}
+        <img class="{#if invoice.personalizationDto.customElementsListDto.get(2).elementSize == ElementSize:SMALL}size-small{#else if invoice.personalizationDto.customElementsListDto.get(2).elementSize == ElementSize:LARGE}size-large{#else}size-medium{/if}"
+             src="data:image/png;base64,{invoice.personalizationDto.customElementsListDto.get(2).imageValueBase64}"
+             alt="Benutzerdefiniertes Element"/>
+        {/if}
+
+        {#if invoice.personalizationDto.customElementsListDto.get(2).elementType == ElementType:TEXT}
+        <p>{invoice.personalizationDto.customElementsListDto.get(2).textValue}</p>
+        {/if}
+    </div>
+    {/if}
+
+    {#if !invoice.personalizationDto.customElementsListDto.get(3).isEmpty}
+    <div class="bottom_right {#if invoice.personalizationDto.customElementsListDto.get(3).elementAlignment == ElementAlignment:LEFT}text-left{#else if invoice.personalizationDto.customElementsListDto.get(3).elementAlignment == ElementAlignment:RIGHT}text-right{#else}text-center{/if}">
+        {#if invoice.personalizationDto.customElementsListDto.get(3).elementType == ElementType:IMAGE}
+        <img class="{#if invoice.personalizationDto.customElementsListDto.get(3).elementSize == ElementSize:SMALL}size-small{#else if invoice.personalizationDto.customElementsListDto.get(3).elementSize == ElementSize:LARGE}size-large{#else}size-medium{/if}"
+             src="data:image/png;base64,{invoice.personalizationDto.customElementsListDto.get(3).imageValueBase64}"
+             alt="Benutzerdefiniertes Element"/>
+        {/if}
+
+        {#if invoice.personalizationDto.customElementsListDto.get(3).elementType == ElementType:TEXT}
+        <p>{invoice.personalizationDto.customElementsListDto.get(3).textValue}</p>
+        {/if}
+    </div>
+    {/if}
+
+    </div>
+
+    {/if}
+    {/if}
+
+</div>
+
+<div class="invoice-body">
+    <!-- Invoice -->
+    <div class="table-container">
+        <table class="invoice-table">
+            <!-- table-layout:fixed takes column widths from here, not from the .col-* widths on the
+                 th/td cells below - those alone get ignored because the very first table row is the
+                 single colspan "Rechnung" title cell, which doesn't carry per-column width info -->
+            <colgroup>
+                {#if invoice.personalizationDto && invoice.personalizationDto.show_invoicePosition}
+                <col class="col-pos"/>
+                {/if}
+                <col class="col-quantity"/>
+                <col class="col-description"/>
+                {#if invoice.personalizationDto && invoice.personalizationDto.show_unitPrice}
+                <col class="col-price"/>
+                {/if}
+                <col class="col-tax"/>
+                <col class="col-total"/>
+            </colgroup>
+            <thead>
+            <tr>
+                <!-- colspan must match the actual column count of the header row below it, otherwise
+                     table-layout:fixed derives the column count from this (first) row and the real
+                     columns no longer fill 100% of the table width -->
+                {#if invoice.personalizationDto}
+                {#if invoice.personalizationDto.show_invoicePosition && invoice.personalizationDto.show_unitPrice}
+                <th colspan="6" class="invoice-title-cell">Rechnung</th>
+                {/if}
+                {#if invoice.personalizationDto.show_invoicePosition && !invoice.personalizationDto.show_unitPrice}
+                <th colspan="5" class="invoice-title-cell">Rechnung</th>
+                {/if}
+                {#if !invoice.personalizationDto.show_invoicePosition && invoice.personalizationDto.show_unitPrice}
+                <th colspan="5" class="invoice-title-cell">Rechnung</th>
+                {/if}
+                {#if !invoice.personalizationDto.show_invoicePosition && !invoice.personalizationDto.show_unitPrice}
+                <th colspan="4" class="invoice-title-cell">Rechnung</th>
+                {/if}
+                {#else}
+                <th colspan="4" class="invoice-title-cell">Rechnung</th>
+                {/if}
+            </tr>
+            <tr>
+
+                {#if invoice.personalizationDto && invoice.personalizationDto.show_invoicePosition}
+                <th class="text-left col-pos">Pos.</th>
+                {/if}
+
+                <th class="text-left col-quantity">Anz.</th>
+                <th class="text-left col-description">Bezeichnung</th>
+
+                {#if invoice.personalizationDto && invoice.personalizationDto.show_unitPrice}
+                <th class="text-right col-price">Preis</th>
+                {/if}
+
+                <th class="text-center col-tax">USt.</th>
+
+                <th class="text-right col-total">Gesamt</th>
+            </tr>
+            </thead>
+            <tbody>
+
+            <!-- FOR -->
+            {#for item in invoice.items}
+            <tr>
+                {#if invoice.personalizationDto && invoice.personalizationDto.show_invoicePosition}
+                <td class="text-left col-pos">{item.invoicePosition}</td>
+                {/if}
+
+                <td class="col-quantity">{item.quantity}</td>
+                <td class="invoice-description col-description">{item.description}</td>
+
+                {#if invoice.personalizationDto && invoice.personalizationDto.show_unitPrice}
+                <td class="text-right col-price">{item.unitPrice}</td>
+                {/if}
+
+
+                {#if invoice.personalizationDto && invoice.personalizationDto.show_taxLetter}
+                <td class="text-center col-tax">{item.taxRate} {item.taxLetter}</td>
+                {#else}
+                <td class="text-center col-tax">{item.taxRate}</td>
+                {/if}
+
+                <td class="text-right col-total">{item.price}</td>
+            </tr>
+            {/for}
+
+            </tbody>
+        </table>
+    </div>
+
+    <!-- separate, non-paginated table: -fs-table-paginate repeats tfoot on every page for paginated
+         tables, but the total here should only appear once at the end -->
+    <table class="invoice-total-table">
+        <tr>
+            <td class="total-label">Gesamt <span class="tax-note">inkl. USt.</span></td>
+            <td class="total-amount">{invoice.receiptSum} €</td>
+        </tr>
+    </table>
+
+    <div class="vat-container">
+        <div class="vat-row">
+            <div class="vat-header">Umsatzsteuer</div>
+            <div class="vat-header text-right">Netto</div>
+            <div class="vat-header text-right">USt</div>
+            <div class="vat-header text-right">Brutto</div>
+        </div>
+        {#for taxItem in invoice.taxes}
+        <div class="vat-row">
+            <div class="vat-value">{taxItem.taxLetter}   {taxItem.tax}%</div>
+            <div class="vat-value text-right">{taxItem.net}</div>
+            <div class="vat-value text-right">{taxItem.taxAmount}</div>
+            <div class="vat-value text-right">{taxItem.gross}</div>
+        </div>
+        {/for}
+    </div>
+
+    <hr style="border: 0; height: 2px; background-color: #e3e3e3; width: 100%; margin: auto;"/>
+    <div class="payment-container">
+        <div class="payment-row">
+            <span style="font-weight: normal">Zahlungsmittel</span>
+            <span></span>
+        </div>
+
+        {#for payment in invoice.payments}
+        <div class="payment-row">
+            <span>{payment.description}</span>
+            <span>{payment.amount} €</span>
+        </div>
+        {/for}
+
+    </div>
+
+    <hr style="border: 0; height: 2px; background-color: #e3e3e3; width: 100%; margin: auto;"/>
+
+    <div class="verification">
+        <img src="data:image/png;base64,{invoice.receiptQrCodeBase64}"
+             alt="verification"/>
+    </div>
+
+</div>
+
+
+</body>
+</html>

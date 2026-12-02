@@ -1,0 +1,93 @@
+<div class="pos-page">
+<h1>Kasse</h1>
+
+@if (loading()) {
+  <div class="qr-fullscreen">
+    <div class="skeleton skeleton-title"></div>
+    <div class="skeleton skeleton-hint"></div>
+    <div class="skeleton skeleton-qr-box"></div>
+    <div class="skeleton skeleton-link"></div>
+  </div>
+} @else if (!response()) {
+  <div class="kassen_box kassen_box--compact">
+    <div class="firmencode-row">
+      <div class="firmencode-icon" aria-hidden="true">#</div>
+
+      <div class="firmencode-field">
+        <label for="personalizationCode">Firmencode</label>
+        <input
+          type="text"
+          id="personalizationCode"
+          placeholder="z. B. AB12-CD34"
+          [value]="personalizationCode()"
+          (input)="onPersonalizationCodeChange($any($event.target).value)">
+
+        @if (personalizationCodeError()) {
+          <p class="field-error">{{ personalizationCodeError() }}</p>
+        }
+      </div>
+    </div>
+
+    @if (err()) {
+      <p class="field-error">{{ err() }}</p>
+    }
+  </div>
+
+  <div class="kassen_box">
+    <h2>Rechnungsdaten auswählen</h2>
+
+    <div class="invoice-grid">
+      @for (n of [1,2,3,4,5,6,7,8,9]; track n) {
+        <button
+          class="invoice-card"
+          [class.active]="usedDemoInvoice() === n"
+          (click)="selectInvoice(n)">
+          @if (usedDemoInvoice() === n) {
+            <span class="invoice-card__badge" aria-hidden="true">&#10003;</span>
+          }
+
+          <span class="invoice-card__title">Demorechnung {{ n }}</span>
+
+          <ul class="invoice-card__items">
+            @for (product of demoInvoices[n].products.slice(0, 3); track product.name) {
+              <li>
+                <span class="invoice-card__item-name">
+                  {{ product.name }}{{ product.qty > 1 ? ' ×' + product.qty : '' }}
+                </span>
+                <span class="invoice-card__item-price">{{ product.lineTotal.toFixed(2) }} €</span>
+              </li>
+            }
+          </ul>
+
+          @if (demoInvoices[n].itemCount > 3) {
+            <span class="invoice-card__more">+{{ demoInvoices[n].itemCount - 3 }} weitere</span>
+          }
+
+          <div class="invoice-card__total-row">
+            <span class="invoice-card__total-label">Gesamt</span>
+            <span class="invoice-card__total-value">{{ demoInvoices[n].total.toFixed(2) }} €</span>
+          </div>
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="kassen_box">
+    <h2>Rechnung generieren</h2>
+    <button class="btn generate_invoice" (click)="createQRCode()">Jetzt Senden</button>
+  </div>
+} @else {
+  <div class="qr-fullscreen">
+    <button class="back-button" (click)="goBack()" aria-label="Zurück">
+      <svg viewBox="0 0 60 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M55 12H5M11 18l-6-6 6-6"></path>
+      </svg>
+    </button>
+
+    <h2>Hier können Sie Ihre Rechnung scannen:</h2>
+    <div class="qr-container" [innerHTML]="qrcode()"></div>
+
+    <a [href]="invoiceUrl()" target="_blank">{{ invoiceUrl() }}</a>
+  </div>
+}
+</div>

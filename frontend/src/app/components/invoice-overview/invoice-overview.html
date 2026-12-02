@@ -1,0 +1,311 @@
+<!-- ========== Background ========== -->
+<div class="glow-bg">
+  <span class="schlieren-mid"></span>
+</div>
+
+
+<!-- ========== Customize Form ========== -->
+<div class="flex-container">
+
+  <div class="invoices-container">
+
+    <!-- Section: saved invoices, loaded from the backend -->
+    <div class="invoice-list-section">
+      <h2 class="section-title">Kundenrechnungen</h2>
+
+      @if (invoicesLoading()) {
+
+        <ng-template #skeletonCard>
+          <section class="card">
+            <div class="card-header">
+              <div class="invoice-card-info">
+                <span class="skeleton" style="width: 70%; height: 0.95rem;"></span>
+                <span class="skeleton" style="width: 45%; height: 0.8rem;"></span>
+              </div>
+              <span class="skeleton" style="width: 3.5rem; height: 1.0625rem; flex-shrink: 0;"></span>
+            </div>
+          </section>
+        </ng-template>
+
+        <div class="personalization-heading-skeleton">
+          <span class="skeleton" style="width: 40%; height: 1.1rem;"></span>
+        </div>
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; track i) {
+          <ng-container *ngTemplateOutlet="skeletonCard"></ng-container>
+        }
+
+      } @else if (invoiceGroups().length === 0) {
+        <p class="invoice-list-status">Keine Personalisierungen gefunden.</p>
+      } @else {
+        @for (group of invoiceGroups(); track group.personalizationId) {
+          <h3 class="personalization-heading fade-in">{{ group.heading }}</h3>
+          @if (group.cashRegisterId) {
+            <div class="cash-register-row fade-in">
+              <span class="cash-register-label">Kassen Personaliserungs Code: </span><br><br>
+              <button
+                type="button"
+                class="cash-register-value"
+                title="Klicken zum Anzeigen"
+                (click)="toggleCashRegisterVisibility(group.personalizationId)"
+              >
+                @if (revealedCashRegisterIds().has(group.personalizationId)) {
+                  <span>{{ group.cashRegisterId }}</span>
+                } @else {
+                  <span>••••••••••••••••••••••••••••••••••••</span>
+                }
+              </button>
+              @if (revealedCashRegisterIds().has(group.personalizationId)) {
+                <button
+                  type="button"
+                  class="cash-register-copy"
+                  [class.copied]="copiedCashRegisterId() === group.personalizationId"
+                  title="Kopieren"
+                  (click)="copyCashRegisterId(group.personalizationId, group.cashRegisterId)"
+                >
+                  @if (copiedCashRegisterId() === group.personalizationId) {
+                    <span>Kopiert!</span>
+                  } @else {
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="9" y="9" width="12" height="12" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                  }
+                </button>
+              }
+            </div>
+          }
+          @for (inv of group.invoices; track inv.publicId) {
+            <section class="card fade-in">
+              <span class="invoice-card-views" title="So oft wurde der Beleg-Link geöffnet">
+                <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+                {{ inv.viewCount }}
+              </span>
+              <button
+                type="button"
+                class="card-header card-header-with-views"
+                [class.card-active]="selectedInvoiceId() === inv.publicId"
+                (click)="selectInvoice(inv.publicId)"
+              >
+                <div class="invoice-card-info">
+                  <span class="card-title">Rechnung Nr. {{ inv.receiptNumber }}</span>
+                  <span class="invoice-card-date">{{ inv.receiptDate | date:'dd.MM.yyyy HH:mm' }}</span>
+                </div>
+                <span class="invoice-card-amount">{{ inv.receiptSum | currency:'EUR' }}</span>
+              </button>
+            </section>
+          }
+        }
+      }
+    </div>
+
+  </div>
+
+  <div class="preview-container" [class.preview-container-empty]="!hasSelectedInvoice()" #previewContainer>
+
+    <ng-template #realCustomElement let-el="el">
+      @if (el.elementType === 'TEXT') {
+        <p class="custom-field-text" [style.text-align]="el.elementAlignment">{{ el.textValue }}</p>
+      } @else if (el.elementType === 'IMAGE') {
+        <div class="custom-field-image" [ngClass]="'text-' + el.elementAlignment.toLowerCase()" [innerHTML]="customElementImage(el.imageValue)"></div>
+      }
+    </ng-template>
+
+    @if (hasSelectedInvoice()) {
+      <div [style.background-color]="effectiveAccentColor()" class="orange_box">
+        <br>
+      </div>
+    }
+
+
+    <div class="container">
+
+      @if (selectedInvoiceLoading()) {
+
+        <app-receipt-skeleton class="fade-in"></app-receipt-skeleton>
+
+      } @else if (selectedInvoice(); as inv) {
+
+        <div class="receipt-fade-wrapper fade-in">
+        <!-- Company info (real invoice) -->
+        <div class="header">
+          @if (selectedCompanyLogo()) {
+            <div class="logo" [innerHTML]="selectedCompanyLogo()"></div>
+          } @else {
+            <div class="logo">
+              <img src="https://placehold.co/96x40?text=Logo" alt="Firmenlogo">
+            </div>
+          }
+
+          <div class="address-block">
+            <p class="big">{{ inv.personalizationDto.companyDto.name }}</p>
+            <p>{{ inv.personalizationDto.companyDto.street }} {{ inv.personalizationDto.companyDto.houseNumber }},
+              {{ inv.personalizationDto.companyDto.postalCode }} {{ inv.personalizationDto.companyDto.city }} {{ inv.personalizationDto.companyDto.country }}</p>
+            <p>{{ inv.personalizationDto.companyDto.website }}</p>
+            <p>{{ inv.personalizationDto.companyDto.email }}</p>
+            <p>{{ inv.personalizationDto.companyDto.phone }}</p>
+          </div>
+        </div>
+
+        @if (inv.personalizationDto.customElementsListDto[0] && !inv.personalizationDto.customElementsListDto[0].isEmpty) {
+          <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0 auto;">
+          <ng-container *ngTemplateOutlet="realCustomElement; context: { el: inv.personalizationDto.customElementsListDto[0] }"></ng-container>
+          <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0 auto;">
+        } @else {
+          <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0 auto;">
+        }
+
+        <div class="rechnungsbeleg">
+          <!-- Receipt info -->
+          <div class="receipt-container">
+            <h1 class="receipt-title">Rechnung</h1>
+
+            <div class="receipt-line">
+              <span class="receipt-line_description">Datum, Uhrzeit</span>
+              <span>{{ inv.receiptDate | date:'dd.MM.yyyy HH:mm:ss' }}</span>
+            </div>
+
+            <div class="receipt-line">
+              <span class="receipt-line_description">Rechnungsnummer</span>
+              <span>{{ inv.receiptNumber }}</span>
+            </div>
+
+            @if (inv.customer) {
+              <div class="receipt-line">
+                <span class="receipt-line_description">Kunde</span>
+                <div class="receipt-line_address">
+                  {{ inv.customer.name }}
+                  <br>
+                  {{ inv.customer.street }}, {{ inv.customer.zip }} {{ inv.customer.town }}
+                  <br>
+                  {{ inv.customer.country }}
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Invoice table -->
+          <div class="table-container">
+            <table class="invoice-table">
+              <thead>
+              <tr>
+                <th class="text-center col-qty">Anz.</th>
+                <th class="text-left col-description">Bezeichnung</th>
+                <th class="text-right col-price">Preis</th>
+                <th class="text-center col-tax">USt.</th>
+                <th class="text-right col-total">Gesamt</th>
+              </tr>
+              </thead>
+              <tbody>
+              @for (item of inv.items; track item.articleNumber) {
+                <tr>
+                  <td class="text-center col-qty">{{ item.quantity }}</td>
+                  <td class="invoice-description col-description">{{ item.description }}</td>
+                  <td class="text-right col-price">{{ item.unitPrice.toFixed(2).replace('.', ',') }}</td>
+                  <td class="text-center col-tax">{{ getRealTaxLabel(item.taxRate, item.taxLetter) }}</td>
+                  <td class="text-right col-total">{{ item.price.toFixed(2).replace('.', ',') }}</td>
+                </tr>
+              }
+              </tbody>
+              <tfoot>
+              <tr>
+                <td colspan="2" class="total-label">Gesamt <span class="tax-note">inkl. USt.</span></td>
+                <td colspan="3" class="total-amount">{{ inv.receiptSum.toFixed(2).replace('.', ',') }} €</td>
+              </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <!-- VAT breakdown -->
+          <div class="tax-container">
+            <div class="tax-header">Umsatzsteuer</div>
+            <div class="tax-header text-right">Netto</div>
+            <div class="tax-header text-right">USt</div>
+            <div class="tax-header text-right">Brutto</div>
+
+            @for (tax of inv.taxes; track tax.tax) {
+              <div class="tax-value">{{ getRealTaxLabel(tax.tax, tax.taxLetter) }}</div>
+              <div class="tax-value text-right">{{ tax.net.toFixed(2).replace('.', ',') }}</div>
+              <div class="tax-value text-right">{{ tax.taxAmount.toFixed(2).replace('.', ',') }}</div>
+              <div class="tax-value text-right">{{ tax.gross.toFixed(2).replace('.', ',') }}</div>
+            }
+          </div>
+
+          <!-- Payment method (with change, if applicable) -->
+          <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 2vh auto;">
+          <div class="payment-container">
+            <div class="payment-line">
+              <span style="font-weight: normal">Zahlungsmittel</span>
+              <span></span>
+            </div>
+
+            @for (payment of inv.payments; track payment.paymentTypeNumber) {
+              <div class="payment-line">
+                <span>{{ payment.description }}</span>
+                <span>{{ payment.amount.toFixed(2).replace('.', ',') }} €</span>
+              </div>
+            }
+          </div>
+
+          <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 2vh auto;">
+
+          @if (selectedReceiptQrCode()) {
+            <div class="qr-container" [innerHTML]="selectedReceiptQrCode()"></div>
+          }
+
+          <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0.4rem auto;">
+          @for (i of [1, 2, 3]; track i) {
+            @if (inv.personalizationDto.customElementsListDto[i] && !inv.personalizationDto.customElementsListDto[i].isEmpty) {
+              <ng-container *ngTemplateOutlet="realCustomElement; context: { el: inv.personalizationDto.customElementsListDto[i] }"></ng-container>
+              <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0.4rem auto;">
+            }
+          }
+        </div>
+        </div>
+
+      } @else {
+
+        <div class="invoice-preview-placeholder">
+          <p>Klicke auf eine Rechnung, um die Vorschau zu sehen.</p>
+        </div>
+
+      }
+
+      @if (selectedInvoice(); as inv) {
+        <div class="receipt-fade-wrapper fade-in">
+        <!-- Actions - save & send -->
+        <h1 class="action-title">Aktionen</h1>
+        <button
+          class="action_buttons"
+          [style.background-color]="effectiveAccentColor()"
+          [style.color]="accentContrastColor()"
+          [style.-webkit-text-fill-color]="accentContrastColor()"
+        >Als PDF herunterladen
+        </button>
+        <button
+          class="action_buttons share-button"
+          [style.background-color]="effectiveAccentColor()"
+          [style.color]="accentContrastColor()"
+          [style.-webkit-text-fill-color]="accentContrastColor()"
+        >Weiterleiten
+        </button>
+
+        <!-- Credits for BMD -->
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 5vh auto 2vh auto;">
+
+        <div [style.color]="effectiveAccentColor()" class="credits_bmd">
+          <p>Diese Rechnung wurde bereitgestellt durch die BMD Systemhaus GesmbH</p>
+        </div>
+        <div class="address_bmd">
+          <p>BMD Systemhaus GesmbH</p>
+          <p>Steyr, AUT, 4400, Sierningerstraße 190</p>
+          <p>ATU24168102</p>
+        </div>
+        </div>
+      }
+    </div>
+
+  </div>
+</div>

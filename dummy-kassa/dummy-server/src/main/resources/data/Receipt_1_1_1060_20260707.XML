@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?><Receipt xmlns="http://www.bmd.at/xsd/RECEIPT/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bmd.at/xsd/RECEIPT/1.0/ Receipt.XSD">
+  <Receiptnumber>1060</Receiptnumber>
+  <Receiptdate>2026-07-07T15:01:09</Receiptdate>
+  <ReceiptQRCode>_R1-AT1_1_1-1060_2026-07-07T15:01:09_2325,00_0,00_0,00_0,00_0,00_jYiRETOlwZc=_90E5AA5_0gemR0TBNMw=_h2FmnfqYhwxs9O+FiAAl8/oPMkz6g30yalVnTtIAaLMiPyytHlIG6YkaN9GOh9FzoUIeQNF+mqhMgkrN4wh+hw==</ReceiptQRCode>
+  <Customer>
+    <Name>Amon Kurt</Name>
+    <Street>Bahnhofzeile 22</Street>
+    <Town>Wien</Town>
+    <Zip>1050</Zip>
+    <Country>Österreich</Country>
+  </Customer>
+  <ItemList>
+    <Item>
+      <Articlenumber>nb002</Articlenumber>
+      <Descripton>Apple MacBook Pro 15" 4 GB</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>2199.00</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>410</Articlenumber>
+      <Descripton>Service - Einrichtung MacBook</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>h</Unitname>
+      <Amount>126.00</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+  </ItemList>
+  <PaymentList>
+    <Payment>
+      <Paymenttypenumber>12</Paymenttypenumber>
+      <Descripton>Gutschein einlösen EUR</Descripton>
+      <Amount>50.00</Amount>
+    </Payment>
+    <Payment>
+      <Paymenttypenumber>18</Paymenttypenumber>
+      <Descripton>VISA EUR</Descripton>
+      <Amount>2275.00</Amount>
+    </Payment>
+  </PaymentList>
+</Receipt>

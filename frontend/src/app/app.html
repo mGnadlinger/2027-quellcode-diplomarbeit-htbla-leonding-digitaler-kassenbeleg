@@ -1,0 +1,58 @@
+@if (isNavVisible) {
+  <nav class="navbar">
+  <div class="logo">
+    <a routerLink="/">
+      <img src="images/BMD-Logo-2024-Standard-PPT_Web-Transparenz.png" alt="BMD Logo">
+    </a>
+  </div>
+
+  <div class="nav-right">
+    @if (currentUser()) {
+      <ul class="nav-links">
+        <li>
+          <a routerLink="/customize" routerLinkActive="active-link">Personalisieren</a>
+        </li>
+        <li>
+        <a routerLink="invoice-overview" routerLinkActive="active-link">Übersicht</a>
+        </li>
+      </ul>
+    }
+
+    <div class="profile-menu-wrapper" #profileMenuWrapper>
+      <button
+        type="button"
+        class="profile-button"
+        [class.profile-button-active]="profileMenuOpen()"
+        (click)="toggleProfileMenu()"
+        aria-haspopup="true"
+        [attr.aria-expanded]="profileMenuOpen()"
+        aria-label="Profilmenü"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/>
+        </svg>
+      </button>
+
+      @if (profileMenuOpen()) {
+        <div class="profile-menu">
+          @if (currentUser(); as user) {
+            <div class="profile-menu-user">
+              <span class="profile-menu-user-name">{{ user.name }}</span>
+              <span class="profile-menu-user-email">{{ user.email }}</span>
+            </div>
+            <hr class="profile-menu-divider">
+            <button type="button" class="profile-menu-item" (click)="logout()">Abmelden</button>
+          } @else {
+            <a routerLink="/login" class="profile-menu-item" (click)="profileMenuOpen.set(false)">Anmelden</a>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</nav>
+}
+
+<main class="content">
+  <router-outlet></router-outlet>
+</main>

@@ -1,0 +1,386 @@
+:host {
+  display: block;
+  font-family: 'DM Sans', Roboto, "Helvetica Neue", sans-serif;
+}
+
+.pos-page {
+  background-color: #f6f4f0;
+  padding: 3vh 0 6vh;
+  min-height: 100%;
+  background-attachment: fixed;
+}
+
+h1 {
+  text-align: center;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  margin: 1vh 0 3vh;
+  color: #1f2328;
+}
+
+.kassen_box {
+  margin: 3vh auto;
+  padding: 3vh 2.5rem;
+  width: min(90vw, 1150px);
+  background: #fff;
+  border: 1px solid #e8e5df;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: .5rem;
+}
+
+.kassen_box--compact {
+  padding: 1.5rem 2rem;
+  align-items: stretch;
+}
+
+h2 {
+  text-align: center;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: #1f2328;
+}
+
+.field-error {
+  color: #c62828;
+  font-size: 0.9rem;
+  margin: 0.5rem 0 0;
+}
+
+/* ---------- Firmencode ---------- */
+
+.firmencode-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.firmencode-icon {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: .4rem;
+  background: #f6f4f0;
+  border: 1px solid #e8e5df;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  color: #8a8f96;
+}
+
+.firmencode-field {
+  flex: 1;
+  min-width: 0;
+}
+
+.firmencode-field label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #8a8f96;
+  margin-bottom: 0.3rem;
+}
+
+#personalizationCode {
+  width: 100%;
+  border: none;
+  border-bottom: 0.0625rem solid #e2e2e2;
+  padding: 0.4rem 0.1rem;
+  font-size: 1.1rem;
+  color: #1f2328;
+  background: transparent;
+  font-family: inherit;
+  transition: border-color .15s;
+}
+
+#personalizationCode:focus {
+  outline: none;
+  border-bottom-color: #ff701a;
+}
+
+#personalizationCode::placeholder {
+  color: #c2c6cc;
+}
+
+.btn {
+  padding: 0.75rem 1.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border: none;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  display: inline-block;
+  font-family: 'DM Sans', sans-serif;
+  line-height: normal;
+  position: relative;
+  white-space: nowrap;
+}
+
+.generate_invoice {
+  margin: auto;
+  padding: 1rem;
+  background-color: #ff701a;
+  border: none;
+  color: white;
+}
+
+.generate_invoice:hover {
+  background-color: #e8650f;
+}
+
+/* ---------- Demo invoices ---------- */
+
+.invoice-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(240px, 1fr));
+  gap: 1.25rem;
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.invoice-card {
+  position: relative;
+  background: #fff;
+  border: 1px solid #e8e5df;
+  border-radius: .5rem;
+  padding: 1.35rem 1.5rem;
+  cursor: pointer;
+  text-align: left;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  transition: border-color .15s, box-shadow .15s;
+}
+
+.invoice-card:hover {
+  border-color: #d6d6d6;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+}
+
+.invoice-card__title {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #1f2328;
+}
+
+.invoice-card__items {
+  list-style: none;
+  padding: 0;
+  font-size: 0.95rem;
+  color: #55595e;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.invoice-card__items li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.invoice-card__item-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.invoice-card__item-price {
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+  color: #8a8f96;
+}
+
+.invoice-card__more {
+  font-size: 0.85rem;
+  font-style: italic;
+  color: #8a8f96;
+}
+
+.invoice-card__total-row {
+  margin-top: 0.4rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #ececec;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.invoice-card__total-label {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #1f2328;
+}
+
+.invoice-card__total-value {
+  font-family: 'DM Sans', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #1f2328;
+}
+
+.invoice-card.active {
+  box-shadow: inset 0 0 0 2px #ff701a;
+  z-index: 1;
+}
+
+.invoice-card.active .invoice-card__title,
+.invoice-card.active .invoice-card__total-value {
+  color: #ff701a;
+}
+
+.invoice-card__badge {
+  position: absolute;
+  top: -0.65rem;
+  right: -0.65rem;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  background: #ff701a;
+  color: #fff;
+  font-size: 1rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(255, 112, 26, 0.4);
+  z-index: 2;
+}
+
+/* ::ng-deep durchbricht die View Encapsulation,
+   damit das Styling auch das per innerHTML eingefügte SVG erreicht */
+.qr-container ::ng-deep svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Full-screen QR-Code view shown after "Jetzt Senden" - replaces the input form entirely */
+.qr-fullscreen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2.5vh;
+  min-height: 70vh;
+  text-align: center;
+}
+
+.qr-fullscreen h2 {
+  font-size: 1.75rem;
+}
+
+.qr-fullscreen .qr-container {
+  width: min(50vw, 50vh);
+  height: min(50vw, 50vh);
+  padding: 2rem;
+  border: 1px solid #e8e5df;
+  border-radius: .5rem;
+  background: #fff;
+}
+
+.qr-fullscreen a {
+  font-size: 1.1rem;
+  color: #1f2328;
+  font-weight: 600;
+}
+
+/* ---------- Skeleton (Ladezustand) ---------- */
+
+.skeleton {
+  background: linear-gradient(90deg, #e8e5df 25%, #f3f1ec 37%, #e8e5df 63%);
+  background-size: 400% 100%;
+  animation: skeleton-shimmer 1.4s ease infinite;
+  border-radius: .4rem;
+}
+
+.skeleton-title {
+  width: min(28rem, 70vw);
+  height: 2rem;
+}
+
+.skeleton-hint {
+  width: min(16rem, 50vw);
+  height: 1.1rem;
+}
+
+.skeleton-qr-box {
+  width: min(50vw, 50vh);
+  height: min(50vw, 50vh);
+  border-radius: .5rem;
+}
+
+.skeleton-link {
+  width: min(20rem, 60vw);
+  height: 1.1rem;
+}
+
+@keyframes skeleton-shimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+
+  100% {
+    background-position: 0 50%;
+  }
+}
+
+.back-button {
+  position: absolute;
+  top: 1rem;
+  left: 3rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #ff701a;
+  padding: 0.5rem;
+  display: flex;
+  transition: color .15s;
+}
+
+.back-button svg {
+  width: 4rem;
+  height: 1.8rem;
+}
+
+.back-button:hover {
+  color: #d95c0f;
+}
+
+@media (max-width: 900px) {
+  .invoice-grid {
+    grid-template-columns: repeat(2, minmax(220px, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .invoice-grid {
+    grid-template-columns: 1fr;
+  }
+
+  h1 {
+    font-size: 2.25rem;
+  }
+
+  .firmencode-row {
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?><Receipt xmlns="http://www.bmd.at/xsd/RECEIPT/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bmd.at/xsd/RECEIPT/1.0/ Receipt.XSD">
+  <Receiptnumber>1065</Receiptnumber>
+  <Receiptdate>2026-07-07T16:12:03</Receiptdate>
+  <ReceiptQRCode>_R1-AT1_1_1-1065_2026-07-07T16:12:03_16,90_0,00_0,00_0,00_0,00_bpNYitQ3cEY=_90E5AA5_7b1dp6e2Ne4=_OwejY/jGAL/JrjSvbBo2FmJsK61jy1gmqQalD58IHnIsdsVChSzDIO3+SFfmyuV/BeZwkKLA7tp3/0WEPAz8UQ==</ReceiptQRCode>
+  <Customer>
+    <Name>Gärtnerei Blumenzauber e.U.</Name>
+    <Street>Wiesenweg 2</Street>
+    <Town>Steyr</Town>
+    <Zip>4400</Zip>
+    <Country>Österreich</Country>
+  </Customer>
+  <ItemList>
+    <Item>
+      <Articlenumber>orc001</Articlenumber>
+      <Descripton>Orchidee im Topf</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>16.90</Amount>
+      <Taxrate>13</Taxrate>
+    </Item>
+  </ItemList>
+  <PaymentList>
+    <Payment>
+      <Paymenttypenumber>1</Paymenttypenumber>
+      <Descripton>BARZAHLUNG EUR</Descripton>
+      <Amount>20.00</Amount>
+    </Payment>
+    <Payment>
+      <Paymenttypenumber>1</Paymenttypenumber>
+      <Descripton>Retourgeld EUR</Descripton>
+      <Amount>-3.10</Amount>
+    </Payment>
+  </PaymentList>
+</Receipt>

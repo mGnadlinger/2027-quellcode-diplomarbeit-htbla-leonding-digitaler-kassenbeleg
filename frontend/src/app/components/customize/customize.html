@@ -1,0 +1,904 @@
+<!-- ========== Background ========== -->
+<div class="glow-bg">
+  <span class="schlieren-mid"></span>
+</div>
+
+<!-- ========== Customize Form ========== -->
+<div class="flex-container">
+
+  <div class="personalization-list-container">
+    <div class="list-actions-row">
+    <button type="button" class="add-personalization-btn" (click)="startNewPersonalization()" aria-label="Neue Personalisierung anlegen">
+      Neu
+    </button>
+
+    <div class="sort-dropdown">
+      <button
+        type="button"
+        class="sort-dropdown-toggle"
+        (click)="toggleSortMenu()"
+        [attr.aria-expanded]="sortMenuOpen()"
+        aria-haspopup="listbox"
+      >
+        <span>Sortieren</span>
+        <svg class="chevron" [class.rotated]="sortMenuOpen()" viewBox="0 0 24 24" fill="none">
+          <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      @if (sortMenuOpen()) {
+        <div class="sort-dropdown-menu" role="listbox">
+          <button
+            type="button"
+            class="sort-dropdown-option"
+            role="option"
+            [attr.aria-selected]="sortOrder() === 'oldest'"
+            [class.active]="sortOrder() === 'oldest'"
+            (click)="selectSortOrder('oldest')"
+          >
+            Zuerst erstellt zuerst
+          </button>
+          <button
+            type="button"
+            class="sort-dropdown-option"
+            role="option"
+            [attr.aria-selected]="sortOrder() === 'newest'"
+            [class.active]="sortOrder() === 'newest'"
+            (click)="selectSortOrder('newest')"
+          >
+            Zuletzt erstellt zuerst
+          </button>
+        </div>
+      }
+    </div>
+    </div>
+
+    <div class="personalization-boxes">
+      @if (selectedPersonalizationId() === null) {
+        <div class="personalization-box new selected">
+          <span class="personalization-box-name">Neue Personalisierung</span>
+          <span class="personalization-box-address">Wird gerade erstellt …</span>
+        </div>
+      } @else if (personalizations().length === 0) {
+        <span class="personalization-list-hint">Noch keine Personalisierungen vorhanden.</span>
+      }
+      @for (p of sortedPersonalizations(); track p.id) {
+        <div
+          class="personalization-box"
+          [class.selected]="selectedPersonalizationId() === p.id"
+          role="button"
+          tabindex="0"
+          (click)="selectPersonalization(p.id)"
+          (keydown.enter)="selectPersonalization(p.id)"
+        >
+          @if (renamingId() === p.id) {
+            <input
+              type="text"
+              class="personalization-box-name-input"
+              autofocus
+              [value]="renameDraft()"
+              (input)="renameDraft.set($any($event.target).value)"
+              (focus)="$any($event.target).select()"
+              (click)="$event.stopPropagation()"
+              (dblclick)="$event.stopPropagation()"
+              (keydown.enter)="commitRename(p.id)"
+              (keydown.escape)="cancelRenaming()"
+              (blur)="cancelRenaming()"
+            />
+          } @else {
+            <span
+              class="personalization-box-name"
+              title="Doppelklick zum Umbenennen"
+              (dblclick)="startRenaming(p, $event)"
+            >{{ p.name || p.company.name }}</span>
+          }
+          <div class="personalization-box-secondary">
+            <span class="personalization-box-address">{{ p.company.name }}</span>
+            <span class="personalization-box-address"><span class="personalization-box-address-segment">{{ getStreetLine(p.company) }},</span>{{ ' ' }}{{ getCityLine(p.company) }}</span>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="form-container">
+
+    <button type="button" class="clear-form-btn" (click)="clearForm()">
+      Formular leeren
+    </button>
+
+    @if (selectedPersonalizationHeading(); as heading) {
+      <h3 class="personalization-heading">{{ heading }}</h3>
+    }
+
+    @if (selectedPersonalizationCashRegisterId(); as cashRegisterId) {
+      <div class="cash-register-row">
+        <span class="cash-register-label">Kassen Personaliserungs Code: </span>
+        <button
+          type="button"
+          class="cash-register-value"
+          title="Klicken zum Anzeigen"
+          (click)="toggleCashRegisterVisibility()"
+        >
+          @if (revealedCashRegisterId()) {
+            <span>{{ cashRegisterId }}</span>
+          } @else {
+            <span>••••••••••••••••••••••••••••••••••••</span>
+          }
+        </button>
+        @if (revealedCashRegisterId()) {
+          <button
+            type="button"
+            class="cash-register-copy"
+            [class.copied]="copiedCashRegisterCode()"
+            title="Kopieren"
+            (click)="copyCashRegisterCode()"
+          >
+            @if (copiedCashRegisterCode()) {
+              <span>Kopiert!</span>
+            } @else {
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="12" height="12" rx="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            }
+          </button>
+        }
+      </div>
+    }
+
+    <!-- Card: Company logo upload -->
+    <section
+      class="card"
+      (mouseenter)="setActiveField('logo')"
+      (mouseleave)="setActiveField(null)"
+      (focusin)="setActiveField('logo')"
+      (focusout)="setActiveField(null)"
+    >
+      <button
+        type="button"
+        class="card-header"
+        (click)="toggleCard('logo')"
+        [disabled]="isLoadingPersonalization()"
+        [attr.aria-expanded]="cards().logo && !isLoadingPersonalization()"
+        aria-controls="panel-logo"
+      >
+        <span class="card-title">Firmenlogo</span>
+        <svg
+          class="chevron"
+          [class.rotated]="cards().logo && !isLoadingPersonalization()"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="card-content-wrapper" [class.expanded]="cards().logo && !isLoadingPersonalization()" id="panel-logo">
+        <div class="card-content">
+
+          <span class="field-label-static">Logo hier hochladen *</span>
+
+          @if (fileUploads()['logo']; as upload) {
+            <div class="file-preview">
+              <img [src]="upload.previewUrl" alt="" class="file-preview-image"/>
+              <span class="file-preview-name">{{ upload.file?.name ?? 'Vorhandenes Bild' }}</span>
+              <button type="button" class="file-remove-btn" (click)="removeFile('logo')" aria-label="Logo entfernen">
+                ✕
+              </button>
+            </div>
+          } @else {
+            <div
+              class="dropzone"
+              [class.drag-over]="isDragOver()['logo']"
+              (drop)="onDrop($event, 'logo')"
+              (dragover)="onDragOver($event, 'logo')"
+              (dragleave)="onDragLeave('logo')"
+            >
+              <label class="upload-btn">
+                Bild wählen
+                <input type="file" hidden accept="image/*" (change)="onFileSelected($event, 'logo')"/>
+              </label>
+              <span class="dropzone-hint">oder Datei per Drag and Drop hier ablegen</span>
+            </div>
+          }
+
+          @if (fileErrors()['logo']) {
+            <span class="field-error">{{ fileErrors()['logo'] }}</span>
+          }
+
+          @if (submitted() && !hasLogo()) {
+            <span class="field-error">Bitte ein Firmenlogo hochladen.</span>
+          }
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Card: Company information -->
+    <section
+      class="card"
+      (mouseenter)="setActiveField('companyInfo')"
+      (mouseleave)="setActiveField(null)"
+      (focusin)="setActiveField('companyInfo')"
+      (focusout)="setActiveField(null)"
+    >
+      <button
+        type="button"
+        class="card-header"
+        (click)="toggleCard('companyInfo')"
+        [disabled]="isLoadingPersonalization()"
+        [attr.aria-expanded]="cards().companyInfo && !isLoadingPersonalization()"
+        aria-controls="panel-company-info"
+      >
+        <span class="card-title">Firmeninformationen</span>
+        <svg
+          class="chevron"
+          [class.rotated]="cards().companyInfo && !isLoadingPersonalization()"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="card-content-wrapper" [class.expanded]="cards().companyInfo && !isLoadingPersonalization()" id="panel-company-info">
+        <div class="card-content">
+
+          <div class="field">
+            <label for="company-name">Name der Firma *</label>
+            <input
+              id="company-name"
+              type="text"
+              name="company-name"
+              placeholder="Musterfirma GmbH"
+              required
+              [ngModel]="company().name"
+              (ngModelChange)="updateCompanyField('name', $event)"
+              [class.invalid]="nameModel.invalid && (nameModel.dirty || nameModel.touched || submitted())"
+              #nameModel="ngModel"
+            />
+            @if (nameModel.invalid && (nameModel.dirty || nameModel.touched || submitted())) {
+              <span class="field-error">Bitte den Firmennamen angeben.</span>
+            }
+          </div>
+
+          <div class="field-row">
+            <div class="field field-grow">
+              <label for="street">Straße *</label>
+              <input
+                id="street"
+                type="text"
+                name="street"
+                placeholder="Müllerstraße"
+                required
+                [ngModel]="company().street"
+                (ngModelChange)="updateCompanyField('street', $event)"
+                [class.invalid]="streetModel.invalid && (streetModel.dirty || streetModel.touched || submitted())"
+                #streetModel="ngModel"
+              />
+              @if (streetModel.invalid && (streetModel.dirty || streetModel.touched || submitted())) {
+                <span class="field-error">Bitte die Straße angeben.</span>
+              }
+            </div>
+            <div class="field field-small">
+              <label for="house-number">Hausnummer *</label>
+              <input
+                id="house-number"
+                type="text"
+                name="house-number"
+                placeholder="12A"
+                required
+                [ngModel]="company().houseNumber"
+                (ngModelChange)="updateCompanyField('houseNumber', $event)"
+                [class.invalid]="houseNumberModel.invalid && (houseNumberModel.dirty || houseNumberModel.touched || submitted())"
+                #houseNumberModel="ngModel"
+              />
+              @if (houseNumberModel.invalid && (houseNumberModel.dirty || houseNumberModel.touched || submitted())) {
+                <span class="field-error">Pflichtfeld.</span>
+              }
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field field-grow">
+              <label for="city">Stadt *</label>
+              <input
+                id="city"
+                type="text"
+                name="city"
+                placeholder="Musterstadt"
+                required
+                [ngModel]="company().city"
+                (ngModelChange)="updateCompanyField('city', $event)"
+                [class.invalid]="cityModel.invalid && (cityModel.dirty || cityModel.touched || submitted())"
+                #cityModel="ngModel"
+              />
+              @if (cityModel.invalid && (cityModel.dirty || cityModel.touched || submitted())) {
+                <span class="field-error">Bitte den Ort angeben.</span>
+              }
+            </div>
+            <div class="field field-small">
+              <label for="postal-code">Postleitzahl *</label>
+              <input
+                id="postal-code"
+                type="text"
+                name="postal-code"
+                placeholder="1234"
+                required
+                [ngModel]="company().postalCode"
+                (ngModelChange)="updateCompanyField('postalCode', $event)"
+                [class.invalid]="postalCodeModel.invalid && (postalCodeModel.dirty || postalCodeModel.touched || submitted())"
+                #postalCodeModel="ngModel"
+              />
+              @if (postalCodeModel.invalid && (postalCodeModel.dirty || postalCodeModel.touched || submitted())) {
+                <span class="field-error">Pflichtfeld.</span>
+              }
+            </div>
+            <div class="field field-small">
+              <label for="country">Land *</label>
+              <select
+                id="country"
+                name="country"
+                required
+                [ngModel]="company().country"
+                (ngModelChange)="updateCompanyField('country', $event)"
+                [class.invalid]="countryModel.invalid && (countryModel.dirty || countryModel.touched || submitted())"
+                #countryModel="ngModel"
+              >
+                <option value="" disabled selected>Bitte wählen</option>
+                @for (c of countries; track c.code) {
+                  <option [value]="c.code">{{ c.code }}</option>
+                }
+              </select>
+              @if (countryModel.invalid && (countryModel.dirty || countryModel.touched || submitted())) {
+                <span class="field-error">Bitte ein Land wählen.</span>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="website">Website</label>
+            <input
+              id="website"
+              type="text"
+              name="website"
+              placeholder="www.musterfirma.at"
+              [ngModel]="company().website"
+              (ngModelChange)="updateCompanyField('website', $event)"
+              [class.invalid]="websiteModel.invalid && (websiteModel.dirty || websiteModel.touched)"
+              pattern="^(https?:\/\/)?(www\.)?[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z]{2,63})+(:\d+)?(\/[^\s]*)?$"
+              #websiteModel="ngModel"
+            />
+            @if (websiteModel.invalid && (websiteModel.dirty || websiteModel.touched)) {
+              <span class="field-error">
+              Bitte eine gültige Website-Adresse eingeben (z. B. www.musterfirma.at).
+            </span>
+            }
+          </div>
+
+          <div class="field-row">
+            <div class="field field-grow">
+              <label for="email">E-Mail</label>
+              <input
+                id="email"
+                type="email"
+                name="email"
+                placeholder="muster@firma.at"
+                [ngModel]="company().email"
+                (ngModelChange)="updateCompanyField('email', $event)"
+                [class.invalid]="emailModel.invalid && (emailModel.dirty || emailModel.touched)"
+                email
+                #emailModel="ngModel"
+              />
+              @if (emailModel.invalid && (emailModel.dirty || emailModel.touched)) {
+                <span class="field-error">
+                Bitte eine gültige E-Mail-Adresse eingeben.
+              </span>
+              }
+            </div>
+            <div class="field field-grow">
+              <label for="phone">Telefonnummer</label>
+              <input
+                id="phone"
+                type="tel"
+                name="phone"
+                placeholder="+43 1234 56789101"
+                [ngModel]="company().phone"
+                (ngModelChange)="updateCompanyField('phone', $event)"
+                [class.invalid]="phoneModel.invalid && (phoneModel.dirty || phoneModel.touched)"
+                pattern="^\+?[0-9\s\-\/]{7,20}$"
+                #phoneModel="ngModel"
+              />
+              @if (phoneModel.invalid && (phoneModel.dirty || phoneModel.touched)) {
+                <span class="field-error">
+                Bitte eine gültige Telefonnummer eingeben.
+              </span>
+              }
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="additional-info">Zusatzinfos</label>
+            <input
+              id="additional-info"
+              type="text"
+              name="additional-info"
+              placeholder="Weitere Informationen zur Firma..."
+              [ngModel]="company().additionalInfo"
+              (ngModelChange)="updateCompanyField('additionalInfo', $event)"
+            />
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Card: Accent color -->
+    <section class="card">
+      <button
+        type="button"
+        class="card-header"
+        (click)="toggleCard('accentColor')"
+        [disabled]="isLoadingPersonalization()"
+        [attr.aria-expanded]="cards().accentColor && !isLoadingPersonalization()"
+        aria-controls="panel-accent-color"
+      >
+        <span class="card-title">Akzentfarbe</span>
+        <svg
+          class="chevron"
+          [class.rotated]="cards().accentColor && !isLoadingPersonalization()"
+          viewBox="0 0 24 24"
+          fill="none"
+        >
+          <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+
+      <div class="card-content-wrapper" [class.expanded]="cards().accentColor && !isLoadingPersonalization()" id="panel-accent-color">
+        <div class="card-content">
+
+          <div class="field">
+            <label for="accent-color-hex">Farbe wählen</label>
+            <div class="color-picker">
+              <input
+                type="color"
+                id="accent-color-swatch"
+                name="accent-color-swatch"
+                class="color-swatch"
+                [ngModel]="accentColor()"
+                (ngModelChange)="accentColor.set($event)"
+              />
+              <input
+                type="text"
+                id="accent-color-hex"
+                name="accent-color-hex"
+                class="color-hex-input"
+                maxlength="7"
+                placeholder="#F5821F"
+                pattern="^#([A-Fa-f0-9]{6})$"
+                [ngModel]="accentColor()"
+                (ngModelChange)="onAccentColorHexInput($event)"
+              />
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Cards: Custom elements (dynamic) -->
+    @for (el of customFields(); track el.key; let i = $index) {
+      <section
+        class="card"
+        (mouseenter)="setActiveField(el.key)"
+        (mouseleave)="setActiveField(null)"
+        (focusin)="setActiveField(el.key)"
+        (focusout)="setActiveField(null)"
+      >
+        <button
+          type="button"
+          class="card-header"
+          (click)="toggleCustomField(i)"
+          [disabled]="isLoadingPersonalization()"
+          [attr.aria-expanded]="el.expanded && !isLoadingPersonalization()"
+          [attr.aria-controls]="'panel-' + el.key"
+        >
+          <span class="card-title">{{ el.title }}</span>
+          <svg
+            class="chevron"
+            [class.rotated]="el.expanded && !isLoadingPersonalization()"
+            viewBox="0 0 24 24"
+            fill="none"
+          >
+            <path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <div class="card-content-wrapper" [class.expanded]="el.expanded && !isLoadingPersonalization()" [id]="'panel-' + el.key">
+          <div class="card-content">
+
+            <div class="field">
+              <label [for]="'type-' + el.key">Typ</label>
+              <select
+                [id]="'type-' + el.key"
+                [name]="'type-' + el.key"
+                [ngModel]="el.type"
+                (ngModelChange)="updateCustomField(i, 'type', $event)"
+              >
+                <option value="text">Text</option>
+                <option value="image">Grafik</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label [for]="'alignment-' + el.key">Ausrichtung</label>
+              <select
+                [id]="'alignment-' + el.key"
+                [name]="'alignment-' + el.key"
+                [ngModel]="el.alignment"
+                (ngModelChange)="updateCustomField(i, 'alignment', $event)"
+              >
+                <option value="left">Links</option>
+                <option value="center">Mittig</option>
+                <option value="right">Rechts</option>
+              </select>
+            </div>
+
+            @if (el.type === 'image') {
+              <div class="field">
+                <label [for]="'size-' + el.key">Größe</label>
+                <select
+                  [id]="'size-' + el.key"
+                  [name]="'size-' + el.key"
+                  [ngModel]="el.size"
+                  (ngModelChange)="updateCustomField(i, 'size', $event)"
+                >
+                  <option value="small">Klein</option>
+                  <option value="medium">Mittel</option>
+                  <option value="large">Groß</option>
+                </select>
+              </div>
+            }
+
+            @if (el.type === 'text') {
+              <!-- Type: text -->
+              <div class="field">
+                <label [for]="'content-' + el.key">Inhalt</label>
+                <input
+                  [id]="'content-' + el.key"
+                  type="text"
+                  [name]="'content-' + el.key"
+                  placeholder="Inhalt hier..."
+                  [ngModel]="el.content"
+                  (ngModelChange)="updateCustomField(i, 'content', $event)"
+                />
+              </div>
+            } @else if (el.type === 'image') {
+              <!-- Type: image -->
+              <span class="field-label-static">Bild hier hochladen</span>
+
+              @if (fileUploads()[el.key]; as upload) {
+                <div class="file-preview">
+                  <img [src]="upload.previewUrl" alt="" class="file-preview-image"/>
+                  <span class="file-preview-name">{{ upload.file?.name ?? 'Vorhandenes Bild' }}</span>
+                  <button type="button" class="file-remove-btn" (click)="removeFile(el.key)"
+                          aria-label="Bild entfernen">
+                    ✕
+                  </button>
+                </div>
+              } @else {
+                <div
+                  class="dropzone"
+                  [class.drag-over]="isDragOver()[el.key]"
+                  (drop)="onDrop($event, el.key)"
+                  (dragover)="onDragOver($event, el.key)"
+                  (dragleave)="onDragLeave(el.key)"
+                >
+                  <label class="upload-btn">
+                    Bild wählen
+                    <input type="file" hidden accept="image/*" (change)="onFileSelected($event, el.key)"/>
+                  </label>
+                  <span class="dropzone-hint">oder Datei per Drag and Drop hier ablegen</span>
+                </div>
+              }
+
+              @if (fileErrors()[el.key]) {
+                <span class="field-error">{{ fileErrors()[el.key] }}</span>
+              }
+            }
+
+            @if ((el.type === 'text' && el.content) || (el.type === 'image' && fileUploads()[el.key])) {
+              <button type="button" class="clear-btn" (click)="clearCustomField(i, el)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                     stroke-linejoin="round">
+                  <path d="M3 6h18"/>
+                  <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                  <line x1="10" y1="11" x2="10" y2="17"/>
+                  <line x1="14" y1="11" x2="14" y2="17"/>
+                </svg>
+                Leeren
+              </button>
+            }
+
+          </div>
+        </div>
+      </section>
+    }
+
+    <!-- Card: simple on/off toggle, not collapsible -->
+    <section class="card toggle-card">
+      <label class="toggle-row" for="tax-rate-toggle">
+        <span class="card-title">Steuersatz als Buchstaben anzeigen</span>
+        <span class="switch">
+        <input
+          type="checkbox"
+          id="tax-rate-toggle"
+          name="tax-rate-toggle"
+          [ngModel]="taxRateAsWords()"
+          (ngModelChange)="onTaxRateAsWordsChange($event)"
+        />
+        <span class="switch-track"></span>
+        <span class="switch-thumb"></span>
+      </span>
+      </label>
+    </section>
+
+    <!-- Card: simple on/off toggle, not collapsible -->
+    <section class="card toggle-card">
+      <label class="toggle-row" for="tax-rate-toggle">
+        <span class="card-title">Einzelpreis anzeigen</span>
+        <span class="switch">
+        <input
+          type="checkbox"
+          id="unit-price-toggle"
+          name="unit-price-toggle"
+          [ngModel]="unitPrice()"
+          (ngModelChange)="onUnitPriceChange($event)"
+        />
+        <span class="switch-track"></span>
+        <span class="switch-thumb"></span>
+      </span>
+      </label>
+    </section>
+
+    @if (submitError()) {
+      <span class="field-error">{{ submitError() }}</span>
+    }
+
+    @if (submitSuccess()) {
+      <span class="field-success">Deine Einstellungen wurden erfolgreich gespeichert.</span>
+    }
+
+    <button type="button" class="submit-btn" [disabled]="isSubmitting()" (click)="submit()">
+      {{ isSubmitting() ? 'Wird gespeichert…' : 'Speichern' }}
+    </button>
+
+  </div>
+
+  <div class="preview-container" #previewContainer>
+
+    <ng-template #customFieldPreview let-key="key">
+      @if (getCustomField(key); as el) {
+        <div [id]="'preview-' + key" class="custom-field-slot" [class.field-highlight]="activeField() === key">
+          @if (el.type === 'text' && el.content) {
+            <p class="custom-field-text" [ngClass]="'text-' + el.alignment">{{ el.content }}</p>
+          } @else if (el.type === 'image' && fileUploads()[el.key]) {
+            <div class="custom-field-image" [ngClass]="['text-' + el.alignment, 'size-' + el.size]">
+              <img [src]="fileUploads()[el.key]!.previewUrl" alt="" class="custom-field-img"/>
+            </div>
+          }
+        </div>
+      }
+    </ng-template>
+
+    <div [style.background-color]="accentColor()" class="orange_box">
+      <br>
+    </div>
+
+
+    <div class="container">
+      <!-- Company info -->
+      <div class="header">
+        <div class="logo" id="preview-logo">
+          <img [src]="fileUploads()['logo']?.previewUrl || 'https://placehold.co/96x40?text=Logo'" alt="Firmenlogo">
+        </div>
+
+        <div class="address-block" id="preview-companyInfo">
+          <p class="big">{{ company().name || 'Musterfirma GmbH' }}</p>
+          <p>{{ addressPreviewLine() }}</p>
+          <p>{{ company().website || ' ' }}</p>
+          <p>{{ company().email || ' ' }}</p>
+          <p>{{ company().phone || ' ' }}</p>
+          <p>{{ company().additionalInfo || '' }}</p>
+        </div>
+      </div>
+
+      <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0 auto;">
+      <ng-container *ngTemplateOutlet="customFieldPreview; context: { key: 'top' }"></ng-container>
+      <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0 auto;">
+
+      <div class="rechnungsbeleg">
+        <!-- Receipt info -->
+        <div class="receipt-container">
+          <h1 class="receipt-title">Rechnung</h1>
+
+          <div class="receipt-line">
+            <span class="receipt-line_description">Datum, Uhrzeit</span>
+            <span>07.07.2026 14:52:12</span>
+          </div>
+
+          <div class="receipt-line">
+            <span class="receipt-line_description">Rechnungsnummer</span>
+            <span>1058</span>
+          </div>
+
+          <div class="receipt-line">
+            <span class="receipt-line_description">Kunde</span>
+            <div class="receipt-line_address">
+              Allinger Hoch &amp; Tiefbau GesmbH.
+              <br>
+              Zellergasse 13, 4400 Steyr
+              <br>
+              Österreich
+            </div>
+          </div>
+        </div>
+
+        <!-- Invoice table -->
+        <div class="table-container" id="preview-table">
+          <table class="invoice-table">
+            <thead>
+            <tr>
+              <th class="text-center col-qty">Anz.</th>
+              <th class="text-left col-description">Bezeichnung</th>
+              @if (unitPrice()) {
+                <th class="text-right col-price" [class.col-highlight]="highlightedColumn() === 'price'">Preis</th>
+              }
+              <th class="text-center col-tax" [class.col-highlight]="highlightedColumn() === 'tax'">USt.</th>
+              <th class="text-right col-total">Gesamt</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td class="text-center col-qty">1</td>
+              <td class="invoice-description col-description">Laser Mouse USB</td>
+              @if (unitPrice()) {
+                <td class="text-right col-price" [class.col-highlight]="highlightedColumn() === 'price'">39,90</td>
+              }
+              <td class="text-center col-tax" [class.col-highlight]="highlightedColumn() === 'tax'">{{ getTaxLabel(20) }}</td>
+              <td class="text-right col-total">39,90</td>
+            </tr>
+            <tr>
+              <td class="text-center col-qty">1</td>
+              <td class="invoice-description col-description">Stromkabel 1,8 m</td>
+              @if (unitPrice()) {
+                <td class="text-right col-price" [class.col-highlight]="highlightedColumn() === 'price'">1,80</td>
+              }
+              <td class="text-center col-tax" [class.col-highlight]="highlightedColumn() === 'tax'">{{ getTaxLabel(20) }}</td>
+              <td class="text-right col-total">1,80</td>
+            </tr>
+            <tr>
+              <td class="text-center col-qty">1</td>
+              <td class="invoice-description col-description">Druckpatrone - HP Officejet 4620</td>
+              @if (unitPrice()) {
+                <td class="text-right col-price" [class.col-highlight]="highlightedColumn() === 'price'">19,90</td>
+              }
+              <td class="text-center col-tax" [class.col-highlight]="highlightedColumn() === 'tax'">{{ getTaxLabel(20) }}</td>
+              <td class="text-right col-total">19,90</td>
+            </tr>
+            </tbody>
+            <tfoot>
+            <tr>
+              <td colspan="2" class="total-label">Gesamt <span class="tax-note">inkl. USt.</span></td>
+              <td [attr.colspan]="unitPrice() ? 3 : 2" class="total-amount">61,60 €</td>
+            </tr>
+            </tfoot>
+          </table>
+        </div>
+
+        <!-- VAT breakdown -->
+        <div class="tax-container">
+          <div class="tax-header">Umsatzsteuer</div>
+          <div class="tax-header text-right">Netto</div>
+          <div class="tax-header text-right">USt</div>
+          <div class="tax-header text-right">Brutto</div>
+
+          <div class="tax-value">{{ getTaxSummaryLabel(20) }}</div>
+          <div class="tax-value text-right">51,33 €</div>
+          <div class="tax-value text-right">10,27 €</div>
+          <div class="tax-value text-right">61,60 €</div>
+        </div>
+
+        <!-- Payment method (with change, if applicable) -->
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 2vh auto;">
+        <div class="payment-container">
+          <div class="payment-line">
+            <span style="font-weight: normal">Zahlungsmittel</span>
+            <span></span>
+          </div>
+
+          <div class="payment-line">
+            <span>BARZAHLUNG EUR</span>
+            <span>65,00 €</span>
+          </div>
+          <div class="payment-line">
+            <span>Retourgeld EUR</span>
+            <span>-3,40 €</span>
+          </div>
+        </div>
+
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 2vh auto;">
+
+        <div class="qr-container">Verifizierungs<br>QR-Code</div>
+
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0.4rem auto;">
+        <ng-container *ngTemplateOutlet="customFieldPreview; context: { key: 'bottom-left' }"></ng-container>
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0.4rem auto;">
+        <ng-container *ngTemplateOutlet="customFieldPreview; context: { key: 'bottom-center' }"></ng-container>
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0.4rem auto;">
+        <ng-container *ngTemplateOutlet="customFieldPreview; context: { key: 'bottom-right' }"></ng-container>
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 0.4rem auto;">
+
+        <!-- Actions - save & send -->
+        <h1 class="action-title">Aktionen</h1>
+        <button
+          class="action_buttons"
+          [style.background-color]="accentColor()"
+          [style.color]="accentContrastColor()"
+          [style.border-color]="accentContrastColor()"
+          [style.-webkit-text-fill-color]="accentContrastColor()"
+        >Als PDF herunterladen</button>
+        <button
+          class="action_buttons share-button"
+          [style.background-color]="accentColor()"
+          [style.color]="accentContrastColor()"
+          [style.border-color]="accentContrastColor()"
+          [style.-webkit-text-fill-color]="accentContrastColor()"
+        >Weiterleiten</button>
+
+        <!-- Credits for BMD -->
+        <hr style="border: 0; height: 3px; background-color: #e3e3e3; width: 95%; margin: 5vh auto 2vh auto;">
+        <div [style.color]="accentColor()" class="credits_bmd">
+          <p>Diese Rechnung wurde bereitgestellt durch die BMD Systemhaus GesmbH</p>
+        </div>
+        <div class="address_bmd">
+          <p>BMD Systemhaus GesmbH</p>
+          <p>Steyr, AUT, 4400, Sierningerstraße 190</p>
+          <p>ATU24168102</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ========== Unsaved-changes confirmation dialog ========== -->
+@if (unsavedChangesDialogOpen()) {
+  <div class="modal-overlay" (click)="cancelUnsavedChangesDialog()">
+    <div class="modal-card" role="alertdialog" aria-modal="true" aria-labelledby="unsaved-changes-title" (click)="$event.stopPropagation()">
+      <h2 id="unsaved-changes-title" class="modal-title">Ungespeicherte Änderungen</h2>
+      <p class="modal-text">
+        Du hast ungespeicherte Änderungen an dieser Personalisierung. Möchtest du sie speichern oder verwerfen?
+      </p>
+
+      @if (submitError()) {
+        <span class="field-error">{{ submitError() }}</span>
+      }
+
+      <div class="modal-actions">
+        <button type="button" class="modal-btn modal-btn-ghost" (click)="cancelUnsavedChangesDialog()">
+          Abbrechen
+        </button>
+        <button type="button" class="modal-btn modal-btn-secondary" [disabled]="isSubmitting()" (click)="discardUnsavedChanges()">
+          Verwerfen
+        </button>
+        <button type="button" class="modal-btn modal-btn-primary" [disabled]="isSubmitting()" (click)="saveUnsavedChangesAndContinue()">
+          {{ isSubmitting() ? 'Wird gespeichert…' : 'Speichern' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}

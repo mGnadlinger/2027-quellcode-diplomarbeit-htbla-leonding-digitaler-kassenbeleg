@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?><Receipt xmlns="http://www.bmd.at/xsd/RECEIPT/1.0/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.bmd.at/xsd/RECEIPT/1.0/ Receipt.XSD">
+  <Receiptnumber>1061</Receiptnumber>
+  <Receiptdate>2026-07-07T15:14:22</Receiptdate>
+  <ReceiptQRCode>_R1-AT1_1_1-1061_2026-07-07T15:14:22_52,80_0,00_0,00_0,00_0,00_Pds1fF+ybG8=_90E5AA5_KD3ksTONxvg=_mLUW4LhnS4xGFO4alXzH3rdIrI1R0O/xlD9ACwATGDqm0FdQgtq2Tkv+u9sv2amLBXCbpqrYwEShUqNiNfUjgA==</ReceiptQRCode>
+  <Customer>
+    <Name>Café Mühlviertel OG</Name>
+    <Street>Hauptplatz 5</Street>
+    <Town>Freistadt</Town>
+    <Zip>4240</Zip>
+    <Country>Österreich</Country>
+  </Customer>
+  <ItemList>
+    <Item>
+      <Articlenumber>bu010</Articlenumber>
+      <Descripton>Kochbuch Alpenküche</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>24.90</Amount>
+      <Taxrate>10</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>geb004</Articlenumber>
+      <Descripton>BMD Tasse</Descripton>
+      <Quantity>2</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>6.50</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+    <Item>
+      <Articlenumber>usb032</Articlenumber>
+      <Descripton>USB-Stick 32GB</Descripton>
+      <Quantity>1</Quantity>
+      <Unitname>Stk</Unitname>
+      <Amount>14.90</Amount>
+      <Taxrate>20</Taxrate>
+    </Item>
+  </ItemList>
+  <PaymentList>
+    <Payment>
+      <Paymenttypenumber>1</Paymenttypenumber>
+      <Descripton>BARZAHLUNG EUR</Descripton>
+      <Amount>52.80</Amount>
+    </Payment>
+  </PaymentList>
+</Receipt>
